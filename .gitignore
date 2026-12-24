@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+.mypy_cache/
+build/
+dist/
+*.egg-info/
+
+# API keys and local settings
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Private data, raw recordings and local output
+data/
+recordings/
+logs/
+out/
+*.mp4
+*.avi
+*.mov
+*.wav
+*.m4a
+*.mp3
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
