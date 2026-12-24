@@ -2,7 +2,7 @@
 
 > **설계 전 / 참고용.** 현재 문제 정의 및 서비스 기획을 진행하지 않은 단계로, 시스템 아키텍처와 기술 스택은 확정되지 않았다.
 
-개발 전 [피처 기획](02-feature-planning/README.md), [IA](03-wireframe/ia.md), [프로토타입](05-prototype/README.md), [관리자페이지 기획서](06-back-office/admin-page-spec.md)를 검토하고 실제 [소스코드](../src/) 개발 및 QA에 연결한다. 세부 일정은 [일정안](project-plan.md)을 참고한다.
+개발 전 [피처 기획](02-feature-planning/README.md), [IA](03-wireframe/ia.md), [프로토타입](05-prototype/README.md), [관리자페이지 기획서](06-back-office/admin-page-spec.md)를 검토하고 실제 [소스코드](../src/) 개발 및 QA에 연결한다. 개발 준비(기술/API 검증, 환경·통합 설계)는 가능한 12/31까지 검토하며, 실제 구현·검증은 1/4–5에 완료한다. 1/5 종료 전 실제 구현과 문서를 일치시키고, 1/6에는 개발하지 않는다. 세부 일정은 [WBS](wbs.md)를 참고한다.
 
 ## 브레인스토밍 참고 시나리오 (미채택)
 
