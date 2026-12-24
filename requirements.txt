@@ -1,1 +1,1 @@
-# Dependencies will be added and version-pinned after environment and compatibility checks.
+# Placeholder only. Technology stack and dependencies have not been selected.
