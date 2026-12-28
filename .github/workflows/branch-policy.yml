@@ -1,0 +1,32 @@
+name: Branch route
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+permissions: {}
+jobs:
+  branch-route:
+    name: branch-route
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check allowed pull request route
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          if [[ "$BASE_REF" == "main" ]]; then
+            if [[ "$HEAD_REF" != "develop" || "$HEAD_REPO" != "$BASE_REPO" ]]; then
+              echo "::error::Only this repository's develop branch may merge into main."
+              exit 1
+            fi
+          elif [[ "$BASE_REF" == "develop" ]]; then
+            case "$HEAD_REF" in
+              feature/*|fix/*|docs/*|test/*|chore/*) ;;
+              *) echo "::error::Use a feature, fix, docs, test or chore branch for develop."; exit 1 ;;
+            esac
+          fi
+          echo "Pull request route is allowed. Functional QA and review are separate requirements."

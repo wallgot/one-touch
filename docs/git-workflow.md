@@ -70,7 +70,7 @@ git push -u origin feature/Fxx-short-name
 
 - Settings → Rules → Rulesets → New branch ruleset: main 정확히 선택, Active, Require a pull request before merging, 승인 1명 이상 권장, Block force pushes, Restrict deletions.
 - develop에도 동일한 PR·리뷰·강제 push/삭제 차단 규칙을 권장한다.
-- main은 develop에서 오는 PR만 허용하도록 별도 branch-route 검사와 Required status check 설정이 필요하다. PR 요구만으로는 feature → main PR을 막지 못한다.
+- main은 develop에서 오는 PR만 허용하도록 [branch-route 검사](../.github/workflows/branch-policy.yml)를 준비한다. PR 요구만으로는 feature → main PR을 막지 못한다. 관리자가 검사 성공을 확인한 후 main 및 develop 보호 규칙에서 `branch-route`를 필수 상태 검사로 등록해야 자동 차단된다. 이 검사는 브랜치 경로만 확인하며 기능 QA와 코드 리뷰를 대신하지 않는다.
 - 보호 적용 후 실제 허용 경로와 금지 경로를 확인한다. 검사와 보호가 실제 활성화됐는지는 저장소 설정에서 확인한다.
 
 기능·기술 스택·역할 합의와 별개로 브랜치 운영 인프라만 준비한다.
