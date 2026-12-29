@@ -1,5 +1,7 @@
 # 공통 개발환경 설치·실행·배포 안내 (Development Setup)
 
+> 12/30(수) 기획서 제출·역할/전담자 협의 이후 12/31 공통환경 배포 및 4인 인수. 기존 초기 뼈대는 develop에 반영되어 있지만 실제 배포·4인 설치 완료가 아니다. 제품 기능 구현은 1/4~5에만 진행한다.
+
 > 2026-12-29 / 초기 연결 확인용 기준선 검토. **Streamlit(프런트엔드), FastAPI(백엔드)만 필수 기술 확정**. MVP, 감지·LLM·음성·DB·배포 기술, Python 및 의존성 버전은 검토 중이다. 최초 뼈대는 API 연결 확인만 구현하며 제품 기능 완료가 아니다.
 
 ## 1. 로컬 구조 (영문/한글 병기)
@@ -101,6 +103,6 @@ flowchart LR
 | 웹캠·마이크·스피커 OS 접근 확인(후보 검증용) | 미확인 | 미확인 | 미확인 | 미확인 |
 | 인수 여부 / 오류 해결 기록 | 미확인 | 미확인 | 미확인 | 미확인 |
 
-검토 PR에서 임시 환경 검증 → 팀 리뷰·develop 병합 → 전담자 기준 커밋/버전 공지 → 4명 전원 동일 최종 기준선 인수 확인 → 이미 협의된 제품 기능·WBS·API 계약 확인 → 기능 브랜치 개발. 단위 검사/연결 확인은 사용자 요구사항 QA가 아니다. WebRTC/OpenCV, MediaPipe, LLM/STT/TTS, DB 등은 별도의 검증 후 선정한다. 실내·안전한 정차 환경의 모의 시연만 진행한다.
+12/30 기획서 제출 → 역할분담·저장소 전담자 협의 → 12/31 전담자 기준 커밋/버전 공지(필요 시 초기 환경 수정 PR 검토) → 4명 전원 동일 최종 기준선 인수 확인 → 이미 협의된 제품 기능·WBS·API 계약 확인 → 기능 브랜치 개발. 단위 검사/연결 확인은 사용자 요구사항 QA가 아니다. WebRTC/OpenCV, MediaPipe, LLM/STT/TTS, DB 등은 별도의 검증 후 선정한다. 실내·안전한 정차 환경의 모의 시연만 진행한다.
 
 문서: [Streamlit 챗 UI](https://docs.streamlit.io/develop/api-reference/chat) · [사진 캡처 위젯](https://docs.streamlit.io/develop/api-reference/widgets/st.camera_input) · [주기적 화면 갱신](https://docs.streamlit.io/develop/api-reference/execution-flow/st.fragment) · [FastAPI 시작하기](https://fastapi.tiangolo.com/tutorial/first-steps/) · [WBS](wbs_상세업무일정표.md) · [브랜치 운영](git-workflow_Git협업안내.md).
