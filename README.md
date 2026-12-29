@@ -18,11 +18,17 @@
 | 필수 기술스택 | Streamlit(프런트엔드), FastAPI(백엔드) |
 | 개발환경 배포 | 팀원 4인에게 동일 기준선과 설치·연동 안내 배포, 저장소·통합 담당 전담 확정(권한 및 4인 인수 미검증) |
 | 서비스 방향 (사용자 지정) | 챗봇 형태·실제 생성형 LLM 활용·감지에 따른 사용자 요청 없는 능동 개입 |
-| 서비스명·캐릭터명 | 깨미 업, 깨미 등 후보 검토 중 |
+| 서비스명·캐릭터명 | 깨미업 (KkaeMe UP), 깨미 (KkaeMe) — 사용자 지정 문서 표기, 슬로건·로고 등 세부안 팀 검토 |
 | 수행 범위 | 사용자 리서치부터 QA까지 1–7단계, 소스코드 개발·최종 발표 |
 | 8단계 | 데이터 분석은 이번 프로젝트에서 제외 |
 
 참고 프레임워크: [PM이 관여하는 제품·서비스 제작 프로세스](https://yleeylee.notion.site/PM-2f72b0d658a6801e80d9ec80e9bf0f4d?pvs=25#2f72b0d658a6804b8458ffe1b75d7f3b) · [서비스기획의 시작과 끝, 사용자 이해하기](https://yleeylee.notion.site/2f72b0d658a6805a81b8e1c67f131111) · [AI 챗봇 화면구조분석 — Gemini 사례](https://yleeylee.notion.site/AI-4432b0d658a680e7bdfadb14cc1a3358).
+
+## 깨미업 (KkaeMe UP)
+
+**필요한 순간, 먼저 말을 거는 AI 동승자** (서브 슬로건 권장안)
+
+운전자의 졸음 의심 징후를 관찰하고 요청 없이 안전 행동을 안내하는 생성형 AI 기반 시제품이다. Wake me up! KkaeMe UP!은 브랜드 슬로건 권장안이며 호출어·졸음 해소·안전 운전 보장을 의미하지 않는다. 실제 시연은 실내 또는 안전한 정차 상황으로 한정한다. [브랜드 가이드](docs_문서/04-ux-ui_사용자경험디자인/brand-guide_브랜드가이드.md)에서 표기·카피·시각·대화 기준 및 검토 상태를 확인한다.
 
 ## 일정 및 진행 현황
 
@@ -34,12 +40,12 @@
 |---|---|---|---|
 | 1. 사용자 리서치 | 12/28 | [리서치](docs_문서/01-user-research_사용자리서치/README_사용자조사안내.md) | 미착수 |
 | 2. 데이터 모델링과 피처 기획 | 12/29~30 | **[페르소나](docs_문서/01-user-research_사용자리서치/persona_페르소나정의서.md)**, **[문제 정의](docs_문서/01-user-research_사용자리서치/problem-definition_문제정의서.md)**, [피처·데이터 기획](docs_문서/02-feature-planning_기능기획/README_기능기획안내.md), [요구사항](docs_문서/requirements_서비스요구사항.md) | 가설·검토용 초안 / 팀 합의 전 |
-| 3. 와이어프레임 제작 | 12/30 오전 | **[IA](docs_문서/03-wireframe_와이어프레임/ia_정보구조도.md)**, **[와이어프레임](docs_문서/03-wireframe_와이어프레임/wireframe_화면설계도.md)** | v0.5 검토용 초안 / 합의 전 |
-| **기획서 제출** | **12/30(수)** | [서비스 기획서 v0.5](docs_문서/service-plan-draft_서비스기획서초안.md) | 검토용 초안 / 제출 전 |
+| 3. 와이어프레임 제작 | 12/30 오전 | **[IA](docs_문서/03-wireframe_와이어프레임/ia_정보구조도.md)**, **[와이어프레임](docs_문서/03-wireframe_와이어프레임/wireframe_화면설계도.md)** | v0.6 검토용 초안 / 합의 전 |
+| **기획서 제출** | **12/30(수)** | [서비스 기획서 v0.6](docs_문서/service-plan-draft_서비스기획서초안.md) | 검토용 초안 / 제출 전 |
 | 확정 역할·전담자 업무 인계 | 12/30 제출 후 | [역할분담 확정안](docs_문서/role-assignment-draft_역할분담예상안.md) | 역할 확정 / 인계 전 |
 | 4. UX/UI 디자인 | 12/30 제출 후–12/31 오전 | [UX/UI 디자인](docs_문서/04-ux-ui_사용자경험디자인/README_UXUI디자인안내.md) | 미착수 |
 | 5. 프로토타입 제작 | 12/31 오전 | [프로토타입·피드백](docs_문서/05-prototype_프로토타입/README_시제품안내.md) | 미착수 |
-| 6. 백 오피스 기획 및 운영 | 12/31 오후 | **[관리자페이지 기획서](docs_문서/06-back-office_관리자페이지/admin-page-spec_관리자페이지기획서.md)** | v0.5 초안 / 검토 전 |
+| 6. 백 오피스 기획 및 운영 | 12/31 오후 | **[관리자페이지 기획서](docs_문서/06-back-office_관리자페이지/admin-page-spec_관리자페이지기획서.md)** | v0.6 초안 / 검토 전 |
 | 개발·QA 사전 준비(제품 기능 구현 없음) | 12/31 | [설계·기술 검증](docs_문서/architecture_서비스기술구조.md), [4인 개발환경 인수](docs_문서/development-setup_개발환경설치안내.md), 전담자 지정, [QA 계획](docs_문서/07-qa_품질검증/README_QA검증안내.md) | 논리 설계 제안 / 기술 검증 전 |
 | 개발 및 통합 | 1/4–5 오전 초반 최종 통합 | **[프런트엔드](frontend/) · [백엔드](backend/)** · [실행 안내](docs_문서/development-setup_개발환경설치안내.md) | 미착수 |
 | 7. QA·수정·회귀 검증 | 1/4–5 | [QA 계획](docs_문서/07-qa_품질검증/README_QA검증안내.md), [테스트 결과](docs_문서/test-results_QA검증결과.md) | 미착수 |
@@ -50,7 +56,7 @@
 
 ## 필수 산출물
 
-- [ ] [서비스 기획서 v0.5 (12/30 제출)](docs_문서/service-plan-draft_서비스기획서초안.md)
+- [ ] [서비스 기획서 v0.6 (12/30 제출)](docs_문서/service-plan-draft_서비스기획서초안.md)
 - [ ] [페르소나 정의서](docs_문서/01-user-research_사용자리서치/persona_페르소나정의서.md)
 - [ ] [문제 정의서](docs_문서/01-user-research_사용자리서치/problem-definition_문제정의서.md)
 - [ ] [IA](docs_문서/03-wireframe_와이어프레임/ia_정보구조도.md)
@@ -94,7 +100,8 @@ one-touch/ (프로젝트 루트)
 
 - [1차 브레인스토밍 회의록 (12/24)](docs_문서/meetings_회의록/2026-12-24-brainstorming_1차브레인스토밍회의록.md)
 - [2차 회의록 — 기능 의견 취합 및 기획서 협의 (12/28)](docs_문서/meetings_회의록/2026-12-28-feature-planning_2차기능기획회의록.md)
-- **[서비스 기획서 v0.5 검토용 초안](docs_문서/service-plan-draft_서비스기획서초안.md)** — 엑셀 v0.2의 통합 구조·권장안 및 12/30 제출 마감 반영
+- **[브랜드 가이드 v0.1](docs_문서/04-ux-ui_사용자경험디자인/brand-guide_브랜드가이드.md)** — KkaeMe UP 표기, 문구 및 시각/AI 응답 기준(팀 검토)
+- **[서비스 기획서 v0.6 검토용 초안](docs_문서/service-plan-draft_서비스기획서초안.md)** — 엑셀 v0.2의 통합 구조·권장안 및 12/30 제출 마감 반영
 - [역할분담 확정안](docs_문서/role-assignment-draft_역할분담예상안.md) — 4인 역할 및 발표·시연 확정(실명별 업무정의서는 비공개 팀 자료)
 - [기능정의·중복 및 경계 검토](docs_문서/02-feature-planning_기능기획/function-definition-review_기능정의중복경계검토.md) — G번호는 역사적 검토 근거, B번호가 현재 권장 구조
 - [기존 C번호 기능 대조표(검토 이력)](docs_문서/02-feature-planning_기능기획/archive-candidate-comparison_기존C번호기능대조표.md) — 현재 MVP/집계 기준 아님
