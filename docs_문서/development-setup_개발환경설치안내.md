@@ -106,3 +106,7 @@ flowchart LR
 12/30 기획서 제출 → 확정 역할분담·저장소 전담자 업무 인계 → 12/31 전담자 기준 커밋/버전 공지(필요 시 초기 환경 수정 PR 검토) → 4명 전원 동일 최종 기준선 인수 확인 → 이미 협의된 제품 기능·WBS·API 계약 확인 → 기능 브랜치 개발. 단위 검사/연결 확인은 사용자 요구사항 QA가 아니다. WebRTC/OpenCV, MediaPipe, LLM/STT/TTS, DB 등은 별도의 검증 후 선정한다. 실내·안전한 정차 환경의 모의 시연만 진행한다.
 
 문서: [Streamlit 챗 UI](https://docs.streamlit.io/develop/api-reference/chat) · [사진 캡처 위젯](https://docs.streamlit.io/develop/api-reference/widgets/st.camera_input) · [주기적 화면 갱신](https://docs.streamlit.io/develop/api-reference/execution-flow/st.fragment) · [FastAPI 시작하기](https://fastapi.tiangolo.com/tutorial/first-steps/) · [WBS](wbs_상세업무일정표.md) · [브랜치 운영](git-workflow_Git협업안내.md).
+
+## R14~R17 환경 추가 준비 (12/31, 제품 구현 아님)
+
+기존 MVP 13건 별도. Gemini 3.5 Flash-Lite 우선 후보의 실제 API 접근/usageMetadata·정확한 모델·응답 조건·쿼터 확인, 로컬 영속 저장(SQLite 후보)·조회 권한 검토, AP/PV·SC 입력 공유. 키는 백엔드 환경 변수에서만 사용, 로컬 DB/로그/키를 커밋 전 제외 확인. 4인 인수 완료 후 1/4~5만 개발. [추가 명세](llm-observability_프롬프트응답및사용량관리.md).
