@@ -1,0 +1,106 @@
+# 공통 개발환경 설치·실행·배포 안내 (Development Setup)
+
+> 2026-12-29 / 초기 연결 확인용 기준선 검토. **Streamlit(프런트엔드), FastAPI(백엔드)만 필수 기술 확정**. MVP, 감지·LLM·음성·DB·배포 기술, Python 및 의존성 버전은 검토 중이다. 최초 뼈대는 API 연결 확인만 구현하며 제품 기능 완료가 아니다.
+
+## 1. 로컬 구조 (영문/한글 병기)
+
+```text
+one-touch/
+├─ .git/            (Git 이력: clone 하면 자동 생성)
+├─ .github/         (PR 양식·브랜치 검사)
+├─ .vscode/         (공통 실행 설정: 개인 설정은 공유 제외)
+├─ backend/         (백엔드 FastAPI: main.py)
+├─ frontend/        (프런트엔드 Streamlit: app.py, api_client.py)
+├─ sql/             (SQL 자리: 데이터베이스 선정 미정)
+├─ docs_문서/       (기획·설계·일정·회의·설치 안내)
+├─ tests/           (연결 확인·검증)
+├─ requirements.txt (설치할 필수 패키지 초기 목록)
+├─ .gitignore       (공개 커밋 제외)
+└─ README.md        (처음 읽을 안내)
+```
+
+기존 src/ 자리 표시자를 새 구조로 옮겼으며 문서 전용 경로는 영어_한글 병기로 개편했다. 코드 및 실행·설정 경로는 동일하다. GitHub에서는 같은 저장소를 팀원별로 clone하며 기존 사용자의 실제 작업 파일을 삭제하거나 다른 폴더로 덮어쓰지 않는다. .git/, .venv/, 실제 키·개인 설정을 ZIP으로 복사 배포하지 않는다. 저장소·공통 환경 전담자 1인을 선정하고 [전담자 운영](repository-management_저장소전담자운영.md) 기준을 따른다.
+
+## 2. 최초 받기 (Windows PowerShell, 명령 예시)
+
+전담자가 공지한 브랜치/기준 커밋을 사용한다. 초기 PR 검토 중에는 전담자가 PR 브랜치를 임시 검증 대상으로 지정할 수 있다. **팀 기능 개발은 리뷰된 develop 기준선에서만 시작**한다. 기존 clone은 git status로 변경사항을 확인한 후 git fetch origin, git switch develop, git pull --ff-only origin develop 수행한다. 로컬에 develop이 없다면 git switch -c develop --track origin/develop 사용. 변경사항이 있다면 전담자와 확인 후 진행한다.
+
+```powershell
+git clone https://github.com/wallgot/one-touch.git
+cd one-touch
+git switch develop
+git rev-parse --short HEAD
+python --version
+```
+
+- VS Code에서 **프로젝트 루트 폴더** 열기. Git, Python, VS Code 설치 여부 확인.
+- Python 버전은 Streamlit·FastAPI와 후보 영상 패키지 호환성 검증 후 전담자가 동일 기준을 공지한다. python / py 명령이 실패하면 설치된 Python 실행 파일 경로를 확인한다. 실행 가능한 버전을 사용하되 환경 통일 전에는 본개발 기준선으로 확정하지 않는다.
+
+## 3. 공통 가상환경과 설치
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pip freeze
+```
+
+터미널 활성화가 없어도 위 명령으로 같은 가상환경 Python을 사용한다. requirements.txt는 최소 연결 확인 목록으로 정확한 버전 잠금은 아직 이루어지지 않았다. 전담자는 호환성과 설치를 확인한 실제 기준 환경의 Python·패키지 버전을 기록하고 별도 변경 PR로 재현 가능한 설치 목록(잠금/고정 버전)을 관리한다. 패키지를 임의 설치 후 전원 기준으로 공지하지 않는다.
+
+## 4. 두 서버 실행
+
+각기 다른 터미널 두 개에서 프로젝트 루트를 유지한다.
+
+| 터미널 | 실행 명령 | 주소/정상 확인 |
+|---|---|---|
+| 1 백엔드 | `.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000` | [Swagger API 문서](http://127.0.0.1:8000/docs), [health](http://127.0.0.1:8000/health) |
+| 2 프런트엔드 | `.\.venv\Scripts\python.exe -m streamlit run frontend/app.py --server.address 127.0.0.1 --server.port 8501` | [Streamlit 초기 화면](http://127.0.0.1:8501) |
+
+VS Code: Terminal → Run Task → “백엔드 실행 (FastAPI)” 및 “프런트엔드 실행 (Streamlit)”을 각각 실행할 수도 있다. Windows 가상환경 경로를 전제로 한다. 서비스 외부 공개 배포가 아닌 각자의 로컬 PC 실행이다.
+
+```mermaid
+flowchart LR
+  U["브라우저 (8501)"] --> F["Streamlit 화면"]
+  F -->|GET /health| B["FastAPI (8000)"]
+  B -->|JSON 응답| F
+  F --> U
+```
+
+- GET /health: `{"status":"ok","service":"one-touch-backend","scope":"environment-check"}`를 반환한다.
+- 초기 화면의 “백엔드 연결 확인” 버튼을 눌러 성공 메시지를 확인한다. 터미널 1에서 Ctrl+C로 종료한 후 버튼을 다시 눌러 실패 안내를 확인하고 백엔드를 다시 시작한다.
+- 별도 터미널 3에서 `.\.venv\Scripts\python.exe tests/smoke_http.py`를 실행한다. 이는 /health 및 Streamlit HTTP 진입과 연결 클라이언트를 검사하고, UI 버튼의 실제 반영은 수동 확인한다.
+- `.\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"`로 HTTP 클라이언트 단위 검사를 실행한다.
+- 기본 API 주소는 로컬 8000. 변경이 필요할 경우 프런트엔드 실행 전 PowerShell에서 `$env:API_BASE_URL = "http://127.0.0.1:8000"` 등으로 설정한다. 테스트는 기본 프런트 포트 8501 기준이다. 실제 API 키는 환경에만 설정하고 공유/출력하지 않는다.
+- 종료 시 터미널 1·2 각각 Ctrl+C. 포트 충돌·Python/패키지 버전 불일치 시 전담자에게 오류 메시지(비밀값 제외)를 공유한다.
+
+## 5. 준비 단계 검증 기록
+
+| 테스트 | 결과 (2026-12-29) |
+|---|---|
+| Python 코드 컴파일 | 초기 연결 확인 코드 통과 |
+| HTTP 클라이언트 단위검사 | 3/3 통과(성공·타임아웃·예상과 다른 응답) |
+| 로컬 설치 | Python 3.15.2 환경에서 Streamlit 패키지 설치 실패(호환성 또는 패키지 접근 여부 미확인) |
+| 두 서버 실제 실행·UI | 로컬 미검증 |
+| GitHub Actions Windows/Python 3.12 | 호환성 실험용 워크플로 추가; 통과 여부는 PR 검사 결과 참조 |
+| 팀원 4명 각 PC | 미검증 |
+
+자동 확인은 후보 Python 3.12(팀 버전 확정 아님)에서 실제 두 서버·UI 호출을 시험한다. 의존성 설치 후 8000/8501 포트가 비어 있을 때 `python tests/check_frameworks.py`로 재실행 가능. 자동 검사는 각 PC의 카메라·브라우저 및 실제 인수를 대체하지 않는다.
+
+## 6. 4인 개별 인수표 — 12/31까지
+
+| 항목 | 팀원 1 | 팀원 2 | 팀원 3 | 팀원 4 |
+|---|---|---|---|---|
+| 이름 / 기준 커밋 SHA | 미기록 | 미기록 | 미기록 | 미기록 |
+| Python 버전·OS·설치 목록 일치 | 미확인 | 미확인 | 미확인 | 미확인 |
+| 저장소 접근/clone 및 develop 기준선 | 미확인 | 미확인 | 미확인 | 미확인 |
+| 가상환경 설치 및 pip check | 미확인 | 미확인 | 미확인 | 미확인 |
+| FastAPI /health·/docs 정상 | 미확인 | 미확인 | 미확인 | 미확인 |
+| Streamlit 화면 정상 | 미확인 | 미확인 | 미확인 | 미확인 |
+| 실제 UI 버튼 연결 성공·종료 후 오류 표시 | 미확인 | 미확인 | 미확인 | 미확인 |
+| smoke_http / 단위 검사 결과 | 미확인 | 미확인 | 미확인 | 미확인 |
+| 웹캠·마이크·스피커 OS 접근 확인(후보 검증용) | 미확인 | 미확인 | 미확인 | 미확인 |
+| 인수 여부 / 오류 해결 기록 | 미확인 | 미확인 | 미확인 | 미확인 |
+
+검토 PR에서 임시 환경 검증 → 팀 리뷰·develop 병합 → 전담자 기준 커밋/버전 공지 → 4명 전원 동일 최종 기준선 인수 확인 → 이미 협의된 제품 기능·WBS·API 계약 확인 → 기능 브랜치 개발. 단위 검사/연결 확인은 사용자 요구사항 QA가 아니다. WebRTC/OpenCV, MediaPipe, LLM/STT/TTS, DB 등은 별도의 검증 후 선정한다. 실내·안전한 정차 환경의 모의 시연만 진행한다.
+
+문서: [Streamlit 챗 UI](https://docs.streamlit.io/develop/api-reference/chat) · [사진 캡처 위젯](https://docs.streamlit.io/develop/api-reference/widgets/st.camera_input) · [주기적 화면 갱신](https://docs.streamlit.io/develop/api-reference/execution-flow/st.fragment) · [FastAPI 시작하기](https://fastapi.tiangolo.com/tutorial/first-steps/) · [WBS](wbs_상세업무일정표.md) · [브랜치 운영](git-workflow_Git협업안내.md).
