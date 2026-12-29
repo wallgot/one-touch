@@ -1,6 +1,6 @@
 # Git 브랜치 운영 가이드
 
-2026-12-28 · 기능 선정 이후 개발·검증 단계의 운영 기준. 현재 MVP·담당자·개별 기능 브랜치는 팀 합의 전이며 아래 명칭은 예시다.
+2026-12-29 · 기능 선정 이후 개발·검증 단계의 운영 기준. 현재 MVP·담당자·개별 기능 브랜치는 팀 합의 전이며 아래 명칭은 예시다.
 
 ## 브랜치 구조
 
@@ -23,9 +23,16 @@ flowchart LR
 | develop | 개발 통합·통합시험·문서 확정 | 최신 main을 기준으로 생성; 기능별 PR 수신 |
 | feature/Fxx-short-name | 합의된 개별 기능 구현 | 최신 develop에서 분기 → develop |
 | feature/Rxx-short-name | 여러 Fxx가 묶인 요구사항 구현 | 최신 develop에서 분기 → develop |
-| fix/short-name, docs/short-name, test/short-name | 결함수정, 문서, 시험 | develop에서 분기 → develop |
+| fix/short-name, docs/short-name, test/short-name, chore/short-name | 결함수정, 문서, 시험 | develop에서 분기 → develop |
 
 Git 브랜치는 폴더가 아닌 동일 저장소의 서로 다른 커밋 계보다. develop/foo는 develop과 이름이 충돌하므로 사용하지 않는다. main·develop에 직접 push하지 않고 PR을 사용한다. main으로 기능 PR을 열지 않는다.
+
+## 저장소 및 공통환경 관리 책임
+
+- 전담자 1명을 4인 중 선정(성명 미정). [전담자 운영 기준](repository-management.md) 및 [공통 환경 배포·인수](development-setup.md) 참조.
+- 기능 미확정 상태에서도 `chore/` 또는 `docs/` 브랜치로 공통 뼈대·환경 안내를 검토한다. 제품 기능 브랜치는 합의 후에만 생성한다.
+- 네 명이 각각 clone하고 같은 기준 커밋에서 두 서버를 설치·실행·연동한 증거를 제출한다. 환경 파일·실제 키·개인 장치 설정을 복사하거나 공유하지 않는다.
+- 전담자는 PR 검토 일정·통합·기준선 공지를 관리하며 타 팀원 리뷰를 대체하지 않는다.
 
 ## 기능 선정 이후 준비
 
@@ -58,6 +65,8 @@ git push -u origin feature/Fxx-short-name
 
 ## 통합·제출 게이트
 
+- 공통 환경 준비 PR의 [연결 확인 검사](../.github/workflows/bootstrap-smoke.yml)는 Python 3.12 후보 환경에서 실제 서버 실행과 연결을 확인한다. 아직 팀 Python 버전·제품 기능을 확정하거나 4인 인수를 대체하지 않는다.
+
 - 1/4~1/5: 선택한 기능별 구현·개별시험 → develop PR 및 통합·회귀시험. 1/5 오전 초반 기능 추가 동결.
 - 1/5 종료 전: 채택 기능 동작 확인, [QA 결과](test-results.md) 작성, IA·와이어프레임·관리자페이지 기획서·실행 가능한 소스코드·실행 가이드 및 발표자료 검수.
 - 완료 여부 및 미해결 한계를 검토하여 develop → main 릴리스 PR을 연다. 검토 완료 뒤에만 병합하고 main에서 다시 실행·시연 버전을 확인한다.
@@ -73,4 +82,4 @@ git push -u origin feature/Fxx-short-name
 - main은 develop에서 오는 PR만 허용하도록 [branch-route 검사](../.github/workflows/branch-policy.yml)를 준비한다. PR 요구만으로는 feature → main PR을 막지 못한다. 관리자가 검사 성공을 확인한 후 main 및 develop 보호 규칙에서 `branch-route`를 필수 상태 검사로 등록해야 자동 차단된다. 이 검사는 브랜치 경로만 확인하며 기능 QA와 코드 리뷰를 대신하지 않는다.
 - 보호 적용 후 실제 허용 경로와 금지 경로를 확인한다. 검사와 보호가 실제 활성화됐는지는 저장소 설정에서 확인한다.
 
-기능·기술 스택·역할 합의와 별개로 브랜치 운영 인프라만 준비한다.
+두 필수 스택과 기본 구조는 확정되었으나 MVP·나머지 기술·개인별 역할은 미확정이다. 저장소 보호 활성화·전담자 권한 및 기능 브랜치 생성 여부와 운영 규칙 존재를 구분한다.

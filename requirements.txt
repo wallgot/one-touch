@@ -1,1 +1,5 @@
-# Placeholder only. Technology stack and dependencies have not been selected.
+# 필수 프레임워크 및 연결 확인용 실행 의존성 (초기 목록)
+# Python 및 정확한 버전/잠금 파일은 4인 호환성 검증 후 전담자가 기록한다.
+streamlit
+fastapi
+uvicorn

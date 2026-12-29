@@ -1,0 +1,30 @@
+name: Development environment smoke
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - 'frontend/**'
+      - 'backend/**'
+      - 'tests/**'
+      - 'requirements.txt'
+      - '.github/workflows/bootstrap-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  environment-smoke:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12' # 호환성 실험용; 팀 Python 버전 확정 아님
+      - name: Install and list dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip check
+          python -m pip freeze
+      - name: Client tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Framework smoke test
+        run: python tests/check_frameworks.py

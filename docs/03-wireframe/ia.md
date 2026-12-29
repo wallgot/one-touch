@@ -1,8 +1,8 @@
-# S3 IA — 깨미 업(가칭) v0.2 검토용 초안
+# S3 IA — 깨미 업(가칭) v0.3 검토용 초안
 
-> **필수 산출물 / 2026-12-28 / 팀 검토 전 / 12/30 검토 목표 / 담당 미정.** 사용자 지정 방향인 챗봇 형태와 생성형 LLM 활용, 요청 없는 개입을 반영한 제안이다. 개별 기능·MVP·화면·기술·담당은 미확정이다. 실제 구현 및 설계 검토 완료로 간주하지 않는다.
+> **필수 산출물 / 2026-12-29 / 팀 검토 전 / 12/30 검토 목표 / 담당 미정.** 사용자 지정 방향인 챗봇 형태와 생성형 LLM 활용, 요청 없는 개입을 반영한 제안이다. Streamlit(프런트엔드)·FastAPI(백엔드)는 필수 확정이며, 개별 기능·MVP·화면·그 외 기술·담당은 미확정이다. 실제 구현 및 설계 검토 완료로 간주하지 않는다.
 
-선행: [서비스 기획서 v0.2](../service-plan-draft.md) · [요구사항 R01~R13](../requirements.md) · [기능 대조표](../02-feature-planning/feature-selection-draft.md). 참고: 강사님의 [AI 챗봇 화면구조분석 — Gemini 사례](https://yleeylee.notion.site/AI-4432b0d658a680e7bdfadb14cc1a3358), 제품·서비스 제작 프로세스 1~7단계.
+선행: [서비스 기획서 v0.3](../service-plan-draft.md) · [요구사항 R01~R13](../requirements.md) · [기능 대조표](../02-feature-planning/feature-selection-draft.md). 참고: 강사님의 [AI 챗봇 화면구조분석 — Gemini 사례](https://yleeylee.notion.site/AI-4432b0d658a680e7bdfadb14cc1a3358), 제품·서비스 제작 프로세스 1~7단계.
 
 ## 1. 화면 개요
 
@@ -15,7 +15,7 @@
 
 ### 2.1 전체 정보구조
 
-아래는 기능·정보 계층이며, 하위 항목이 모두 별도 URL 또는 화면인 것은 아니다. 실제 화면 수는 S01 중심으로 제한한다.
+아래는 기능·정보 계층이며, 하위 항목이 모두 별도 URL 또는 화면인 것은 아니다. 화면 수를 S01 중심으로 제한하는 것은 검토안이다.
 
 ```mermaid
 flowchart TD
@@ -91,7 +91,7 @@ S01-A~E는 독립 페이지가 아니라 화면의 상태이며, AI 오류와 �
 
 ## 5. Low-Fidelity Wireframe
 
-[와이어프레임 v0.2](wireframe.md)에 S01-A~E 상태, S02~S04 및 관리자 A01~A03의 저충실도 화면을 제공한다. 해당 설계는 Gemini UI를 복제하는 것이 아니라 강사 샘플의 영역·계층·행동 분석 방식을 적용한 것이다.
+[와이어프레임 v0.3](wireframe.md)에 S01-A~E 상태, S02~S04 및 관리자 A01~A03의 저충실도 화면을 제공한다. 해당 설계는 Gemini UI를 복제하는 것이 아니라 강사 샘플의 영역·계층·행동 분석 방식을 적용한 것이다.
 
 ## 6. Component 구조
 
@@ -128,6 +128,18 @@ AdminPage [기획 필수 / 실제 구현 미정]
 ├── EventList / EventDetail
 └── OperationalSettings / DataPolicy
 ```
+
+### 6.1 필수 스택 구현 대응표 (후보, 화면 ID 유지)
+
+| 화면/컴포넌트 | Streamlit 화면 구성 후보 | FastAPI 역할 후보 |
+|---|---|---|
+| S01 헤더·세션 상태 | `st.container`, `st.columns`, 상태 안내, 시작·종료 버튼 | 세션 시작·종료, 감지/연결 상태 조회 |
+| S01 대화·작성 | `st.chat_message`, `st.chat_input`, `st.session_state` | 사용자 메시지 처리, 실제 LLM 호출, 대화/오류 결과 |
+| S01 모니터링·선제 메시지 | 프리뷰 영역·상태 표시·활성 세션 주기 갱신 후보(`st.fragment`) | 감지 이벤트 수신, 정책 처리, 독립 경고 이벤트 및 별도 LLM 결과 |
+| S02/S03 안내·종료 | 사이드바·컨테이너 또는 대화상자 후보 | 합의된 설정·종료 및 장치 해제 상태 |
+| S04/A01~A03 | 필요 시 별도 페이지·표 및 필터 | 채택 시 조회·권한·저장 API; DB·구현 미정 |
+
+`st.camera_input` 단독은 사진 캡처이며 연속 관찰에 충분하지 않다. OpenCV 로컬 처리와 WebRTC 구성요소 등은 기술 후보로 검증한다. UI 재실행과 감지 작업 분리, 상태 갱신 및 이벤트 ID 중복 방지, LLM 실패와 감지 불가·API 연결 끊김을 별개로 표시한다. 화면 배치/컴포넌트/API 명칭은 모두 제안이며 확정된 기능 선정이 아니다. [시스템 설계](../architecture.md), [공통 환경](../development-setup.md).
 
 ## 7. 사용자 워크플로우
 
@@ -238,4 +250,4 @@ flowchart LR
 - [Mercedes-Benz ATTENTION ASSIST 설명서](https://dam.oneweb.mercedes-benz.com/api/public/content/04a749ed-1925-45f9-ad43-dc6e25939f72-my24-mb-mbux-nav-w__a9ed6dbc-111f-4cb5-b4bf-9b400ccb9d78.?v=ad1f3c05#page=166): 능동 경고·후속 휴식 안내.
 - [Guardian Live](https://seeingmachines.com/guardian-live-displays-vehicle-fatigue-risk-for-fleet-managers/) · [Samsara 안전 관리](https://kb.samsara.com/hc/en-us/articles/20287494189709-View-your-Safety-Dashboard-from-the-Driver-Portal): 이벤트 관리·조회 참고.
 
-**1차 시제품은 S01 중심으로 설계하고 생성형 LLM을 실제 활용하는 챗봇 및 안전 경고를 구현 검토한다.** 관리자 구조는 기획서로 연계하고 실제 구현 여부를 별도로 결정한다. 팀 합의 및 기술 검증 이후 수정한다.
+**1차 시제품의 S01 중심 설계를 검토하고 생성형 LLM을 실제 활용하는 챗봇 및 안전 경고를 구현 검토한다.** 관리자 구조는 기획서로 연계하고 실제 구현 여부를 별도로 결정한다. 팀 합의 및 기술 검증 이후 수정한다.

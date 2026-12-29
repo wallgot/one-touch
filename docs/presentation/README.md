@@ -9,7 +9,7 @@
 | 1 | 대상 사용자·페르소나와 해결하려는 문제 | [페르소나](../01-user-research/persona.md), [문제 정의](../01-user-research/problem-definition.md) |
 | 2 | 조사 근거·기존 대안의 한계·서비스 가치·선정 범위 | [리서치](../01-user-research/README.md), [요구사항](../requirements.md) |
 | 3 | IA·와이어프레임·디자인·프로토타입 및 관리자페이지 기획 | [IA](../03-wireframe/ia.md), [와이어프레임](../03-wireframe/wireframe.md), [관리자페이지](../06-back-office/admin-page-spec.md) |
-| 4 | 구현 구조 및 검증된 기능 시연 | [설계](../architecture.md), [소스코드](../../src/) |
+| 4 | 구현 구조 및 검증된 기능 시연 | [설계](../architecture.md), [소스코드](../development-setup.md) |
 | 5 | QA 결과·미해결/제외 기능·한계 및 결론 | [QA 결과](../test-results.md) |
 
 ## 2. 최종 자료 기록 (1/5 완료)
