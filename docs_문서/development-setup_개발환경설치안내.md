@@ -2,7 +2,7 @@
 
 > 12/30(수) 기획서 제출·확정 역할/전담자 업무 인계 이후 12/31 공통환경 배포 및 4인 인수. 기존 초기 뼈대는 develop에 반영되어 있지만 실제 배포·4인 설치 완료가 아니다. 제품 기능 구현은 1/4~5에만 진행한다.
 
-> 2026-12-29 / 초기 연결 확인용 기준선 검토. **Streamlit(프런트엔드), FastAPI(백엔드)만 필수 기술 확정**. MVP 13건 및 역할은 확정되었다. 감지·LLM·음성·DB·배포 기술, Python 및 의존성 버전은 검토 중이다. 최초 뼈대는 API 연결 확인만 구현하며 제품 기능 완료가 아니다.
+> 2026-12-29 / 초기 연결 확인용 기준선 검토. **Streamlit(프런트엔드), FastAPI(백엔드), Supabase(PostgreSQL DB) 필수 기술 확정**. MVP 13건 및 역할은 확정되었다. 감지·LLM·음성·Supabase 연결/스키마·배포 기술, Python 및 의존성 버전은 검토 중이다. 최초 뼈대는 API 연결 확인만 구현하며 제품 기능 완료가 아니다.
 
 ## 1. 로컬 구조 (영문/한글 병기)
 
@@ -13,7 +13,7 @@ one-touch/
 ├─ .vscode/         (공통 실행 설정: 개인 설정은 공유 제외)
 ├─ backend/         (백엔드 FastAPI: main.py)
 ├─ frontend/        (프런트엔드 Streamlit: app.py, api_client.py)
-├─ sql/             (SQL 자리: 데이터베이스 선정 미정)
+├─ sql/             (Supabase PostgreSQL 스키마/마이그레이션 자료)
 ├─ docs_문서/       (기획·설계·일정·회의·설치 안내)
 ├─ tests/           (연결 확인·검증)
 ├─ requirements.txt (설치할 필수 패키지 초기 목록)
@@ -101,14 +101,18 @@ flowchart LR
 | 실제 UI 버튼 연결 성공·종료 후 오류 표시 | 미확인 | 미확인 | 미확인 | 미확인 |
 | smoke_http / 단위 검사 결과 | 미확인 | 미확인 | 미확인 | 미확인 |
 | 웹캠·마이크·스피커 OS 접근 확인(후보 검증용) | 미확인 | 미확인 | 미확인 | 미확인 |
+| 승인된 Supabase 연동 경로 / 합성 조회·권한 오류 확인 | 미확인 | 미확인 | 미확인 | 미확인 |
 | 인수 여부 / 오류 해결 기록 | 미확인 | 미확인 | 미확인 | 미확인 |
 
-12/30 기획서 제출 → 확정 역할분담·저장소 전담자 업무 인계 → 12/31 전담자 기준 커밋/버전 공지(필요 시 초기 환경 수정 PR 검토) → 4명 전원 동일 최종 기준선 인수 확인 → 이미 협의된 제품 기능·WBS·API 계약 확인 → 기능 브랜치 개발. 단위 검사/연결 확인은 사용자 요구사항 QA가 아니다. WebRTC/OpenCV, MediaPipe, LLM/STT/TTS, DB 등은 별도의 검증 후 선정한다. 실내·안전한 정차 환경의 모의 시연만 진행한다.
+12/30 기획서 제출 → 확정 역할분담·저장소 전담자 업무 인계 → 12/31 전담자 기준 커밋/버전 공지(필요 시 초기 환경 수정 PR 검토) → 4명 전원 동일 최종 기준선 인수 확인 → 이미 협의된 제품 기능·WBS·API 계약 확인 → 기능 브랜치 개발. 단위 검사/연결 확인은 사용자 요구사항 QA가 아니다. WebRTC/OpenCV, MediaPipe, LLM/STT/TTS는 별도 검증 후 선정하며 Supabase DBMS는 확정(실제 접속·SDK/스키마·권한 검증 전). 실내·안전한 정차 환경의 모의 시연만 진행한다.
 
 문서: [Streamlit 챗 UI](https://docs.streamlit.io/develop/api-reference/chat) · [사진 캡처 위젯](https://docs.streamlit.io/develop/api-reference/widgets/st.camera_input) · [주기적 화면 갱신](https://docs.streamlit.io/develop/api-reference/execution-flow/st.fragment) · [FastAPI 시작하기](https://fastapi.tiangolo.com/tutorial/first-steps/) · [WBS](wbs_상세업무일정표.md) · [브랜치 운영](git-workflow_Git협업안내.md).
 
 ## R14~R17 환경 추가 준비 (12/31, 제품 구현 아님)
 
-기존 MVP 13건 별도. Gemini 3.5 Flash-Lite 우선 후보의 실제 API 접근/usageMetadata·정확한 모델·응답 조건·쿼터 확인, 로컬 영속 저장(SQLite 후보)·조회 권한 검토, AP/PV·SC 입력 공유. 키는 백엔드 환경 변수에서만 사용, 로컬 DB/로그/키를 커밋 전 제외 확인. 4인 인수 완료 후 1/4~5만 개발. [추가 명세](llm-observability_프롬프트응답및사용량관리.md).
+기존 MVP 13건 별도. Gemini 3.5 Flash-Lite 우선 후보의 실제 API 접근/usageMetadata·정확한 모델·응답 조건·쿼터 확인, Supabase 영속 저장·접속/스키마·조회 권한 검토, AP/PV·SC 입력 공유. 키는 백엔드 환경 변수에서만 사용, 실제 DB 덤프/로그/키를 커밋 전 제외 확인. 4인 인수 완료 후 1/4~5만 개발. [추가 명세](llm-observability_프롬프트응답및사용량관리.md).
 
 R17의 화면 명칭은 A01 운영 대시보드, A02 AI 응답 및 호출 이력이다. A03 운영 및 데이터 관리 정책은 문서 기획만. 기존 4인 인수 기준·기술 후보·실제 개발일정 유지.
+
+## Supabase 공동 DB 환경 추가 (확정, 12/31 실습 예정)
+[DB 준비·배포·검증 절차](supabase-setup_Supabase공동DB준비.md)를 따른다. 기존 `requirements.txt` 및 서버 코드에 아직 Supabase SDK가 추가되지 않았으므로 `/health` 성공은 DB 연결 성공이 아니다. 우선 `supabase` Python SDK 및 패키지 호환성은 전담자가 별도 venv에서 검증하고 잠금 목록 합의 후에만 배포. 프로젝트 URL과 승인된 인증은 FastAPI 환경에만 설정한다. 환경변수 예시·값 없는 템플릿은 승인된 계약 이후 추가하고 실제 키를 공유하지 않는다. 팀 기준 DB 접근 경로·합성 데이터 테스트·권한 차단·전담자 DDL/삭제 기준을 확인한 후 인수 완료 판정.

@@ -1,12 +1,12 @@
-# 깨미업 (KkaeMe UP) 최종 서비스 기획서 v1.0
+# 깨미업 (KkaeMe UP) 최종 서비스 기획서 v1.1
 
-> 2026-12-29 조사 결과·A안 제작 승인 / 2026-12-30 제출 예정. 실제 제출 확인 전. 13 MVP·R14~R17·브랜드·확정 기술·역할·WBS 유지. 공개본에는 개인 실명 대신 역할명 사용. 전체 설계는 교육용 시제품의 계획이며 제품 구현·실제 사용자 효과는 미검증.
+> 2026-12-29 조사 결과·A안 제작 승인 / 2026-12-30 제출 예정. 실제 제출 확인 전. 13 MVP·R14~R17·브랜드·역할·WBS 유지. 12/29 TECH-02: 기존 Streamlit/FastAPI에 Supabase(PostgreSQL DB) 확정 추가. v1.0의 조사 근거·범위는 유지하며 DB 선택만 개정. 공개본에는 개인 실명 대신 역할명 사용. 전체 설계는 교육용 시제품의 계획이며 제품 구현·실제 사용자 효과는 미검증.
 
 ## 본문 01 — 깨미업 (KkaeMe UP)
 
 졸음 의심 징후 기반 능동형 AI 안전 지원 챗봇
 
-원터치(One Touch)  /  서비스 기획서 v1.0  /  2026.12.30 제출용  /  기획 근거 승인 2026.12.29
+원터치(One Touch)  /  서비스 기획서 v1.1  /  2026.12.30 제출용  /  기획 근거 승인 2026.12.29
 
 > Wake me up! KkaeMe UP!
 > 필요한 순간, 먼저 말을 거는 AI 동승자
@@ -55,7 +55,7 @@ PR01 핵심 문제 가설: 혼자 운전하는 사람은 졸음을 인지하더�
 
 ### 4. 기술·구현 및 검증 목표
 
-필수: Streamlit 프런트엔드 + FastAPI 백엔드. 실제 생성형 LLM 사용 방향은 확정이며 Gemini 3.5 Flash-Lite(공식 ID gemini-3.5-flash-lite)는 우선 후보. 연속 웹캠, OpenCV/MediaPipe 또는 WebRTC, STT/TTS, SQLite, 권한·임계값·배포 방식은 12/31 사전 검증 후 결정한다. [E13–E24,E30–E32]
+필수: Streamlit 프런트엔드 + FastAPI 백엔드 + Supabase(PostgreSQL DB). 실제 생성형 LLM 사용 방향은 확정이며 Gemini 3.5 Flash-Lite(공식 ID gemini-3.5-flash-lite)는 우선 후보. 연속 웹캠, OpenCV/MediaPipe 또는 WebRTC, STT/TTS, DB 연결 방식·스키마·권한·임계값·배포 방식은 12/31 사전 검증 후 결정한다. [E13–E24,E30–E32]
 
 | 일정(고정) | 목표 및 완료 기준 |
 | --- | --- |
@@ -200,13 +200,13 @@ WF05 운영자: A01 지표·평가→A02 호출/응답 상세→A03 정책 문�
 
 ## 별첨 E — 시스템 구조와 개념 데이터 모델
 
-확정 프레임워크와 후보 도구를 구분하며, 실제 설계·채택은 12/31 스모크 시험 후.
+확정 세 기술과 후보 도구를 구분한다. Supabase 연결·스키마·접근 및 후보 도구의 채택은 12/31 스모크 시험 후 검증.
 
  **웹캠·감지 처리 → FastAPI 상태·정책 → 독립 안전 경고 → Streamlit S01** 
 
  **감지 이벤트/질문 → LLM 후보 호출 → 공통 정책 검사 → 응답·TTS / UI** 
 
- **실제 호출 메타데이터 → 영속 로그/평가 → FastAPI 읽기 → Streamlit A01/A02** 
+ **실제 호출 메타데이터 → FastAPI → Supabase 영속 로그/평가 → FastAPI 읽기 → Streamlit A01/A02** 
 
 기본 경고가 생성·저장을 기다리지 않는 별도 처리 경로. 웹캠 원본은 기본적으로 로컬 처리하며 LLM에는 최소 이벤트와 비식별 맥락만 제공.
 
@@ -217,7 +217,7 @@ WF05 운영자: A01 지표·평가→A02 호출/응답 상세→A03 정책 문�
 | 프런트/백엔드 [확정] | Streamlit, FastAPI; HTTP/JSON·오류 계약, 4인 연동. [E13,E14,E17,E29] |
 | 캡처·감지 [검토] | OpenCV VideoCapture, MediaPipe Face Landmarker / 대안 WebRTC. 사진 위젯 단독 불충분, 타임스탬프·권한·정상/모의/감지 불가 검증. [E08,E13~16] |
 | LLM·음성 [검토] | gemini-3.5-flash-lite 공식 ID 확인; 실제 계정 list/get, 호출·usage·지연·쿼터·비용. STT/TTS 별도 모델/도구, 자동 재생·권한 검증. [E18~23,E30~32] |
-| 영속 저장·조회 [기능 필수/DB 후보] | SQLite 후보; 재시작·트랜잭션, ID 중복·동시 쓰기·권한/삭제. API 키는 백엔드 환경. [E24,E26,E28] |
+| 영속 저장·조회 [Supabase 확정] | Supabase(PostgreSQL), FastAPI 서버만 DB 접근; SDK·DDL·RLS/grant·개별 접근·재시작·중복·동시 쓰기/삭제 검증 전. [TECH-02,SDB01~04,E26,E28] |
 
 ### 논리 관계(개념 ERD)
 
@@ -227,9 +227,9 @@ WF05 운영자: A01 지표·평가→A02 호출/응답 상세→A03 정책 문�
 | SESSION 1:N LLM_ATTEMPT<br>EVENT 0/1:N LLM_ATTEMPT | 사용자/이벤트/테스트 시도별 ID, event ID 해당 시; 재시도 별건·재등록 중복 제거 |
 | PROMPT_VARIANT 1:N LLM_ATTEMPT<br>LLM_ATTEMPT 1:N EVALUATION | AP/PV, 시나리오·회차, 평가 근거. 실제 모델/usage/응답, 평가 및 조회 연결 |
 
-API 계약 후보: 세션 시작/종료/조회, 관찰·위험 이벤트, 대화, 관리자 GET /admin/llm/calls, /usage, /evaluations. 정확한 URL·스키마·인증·DBMS/DDL은 미확정. 무료 서비스 약관/음성 전송 조건 확인; 합성/비식별 데이터만 사용. [E26]
+API 계약 후보: 세션 시작/종료/조회, 관찰·위험 이벤트, 대화, 관리자 GET /admin/llm/calls, /usage, /evaluations. 정확한 URL·스키마·인증·DDL/접근 수단은 미확정. Supabase DBMS 확정. 무료 서비스 약관/음성 전송 조건 확인; 합성/비식별 데이터만 사용. [E26]
 
-[아키텍처·데이터 관계·API 후보 상세](https://github.com/wallgot/one-touch/blob/3977a70373b9f672dd57b3db109110303fb3d321/docs_%EB%AC%B8%EC%84%9C/architecture_%EC%84%9C%EB%B9%84%EC%8A%A4%EA%B8%B0%EC%88%A0%EA%B5%AC%EC%A1%B0.md)
+[아키텍처·데이터 관계·API 후보 상세](architecture_서비스기술구조.md)
 
 ## 별첨 F — 생성형 AI 프롬프트, 응답 추적 및 평가
 
@@ -328,7 +328,7 @@ R17 최소 조회 구현: A01, A02. A03은 정책 문서만. 시제품 운영자
 
 12/30 기획서 제출 후 확정 역할 인계 → 12/31 저장소·환경 전담자가 기준 커밋, 설치/실행 안내 및 비밀값 제외 설정 공유 → 4인 각자 clone·가상환경·패키지·두 서버 연동·장치 확인. /health와 UI 연결 통과는 기능 QA가 아니다. 신규 기능은 팀 합의 후 develop 기반 기능 브랜치에서 PR·검토·통합, main 직접 반영 금지.
 
-로컬 구조: backend/, frontend/, sql/, .vscode/, tests/, docs_문서/; .git 및 개인 가상환경은 각자 생성. 기술 후보·키·DB·권한/보호 설정은 검증 전. 소스코드는 1/4~5 개발·완성하며 현재 제품 기능 완성으로 간주하지 않음.
+로컬 구조: backend/, frontend/, sql/, .vscode/, tests/, docs_문서/; .git 및 개인 가상환경은 각자 생성. 기술 후보·키·Supabase 프로젝트·스키마·접근·권한/보호 설정은 검증 전. 소스코드는 1/4~5 개발·완성하며 현재 제품 기능 완성으로 간주하지 않음.
 
 [WBS 상세업무일정표(50개 기존 업무)](https://github.com/wallgot/one-touch/blob/3977a70373b9f672dd57b3db109110303fb3d321/docs_%EB%AC%B8%EC%84%9C/wbs_%EC%83%81%EC%84%B8%EC%97%85%EB%AC%B4%EC%9D%BC%EC%A0%95%ED%91%9C.md)
 
@@ -394,7 +394,7 @@ R17 최소 조회 구현: A01, A02. A03은 정책 문서만. 시제품 운영자
 | E21 | [Google GenerateContent 응답 스키마](https://aistudio.google.com/api-reference/generate-content) |
 | E22 | [Google 토큰 안내](https://aistudio.google.com/docs/tokens) |
 | E23 | [Google Rate limits](https://aistudio.google.com/docs/rate-limits) |
-| E24 | [SQLite Transactions](https://www.sqlite.org/lang_transaction.html) |
+| E24 | [SQLite Transactions](https://www.sqlite.org/lang_transaction.html) (당시 비교 근거; 미채택) |
 | E25 | [NHTSA Distracted Driving](https://www.nhtsa.gov/risky-driving/distracted-driving) |
 | E26 | [Gemini API 추가 약관(효력 2026-03-23)](https://aistudio.google.com/docs/terms) |
 | E27 | [Google Safety settings](https://aistudio.google.com/docs/safety-settings) |
@@ -417,3 +417,7 @@ E01~E03은 팀 회의 및 모의 시연. E04~E05 기존 NHTSA 문서. E06 정부
 [승인된 기획 보완 조사 종합보고서: 출처별 지지·부정·미검증 및 후속 검증 계획](https://github.com/wallgot/one-touch/blob/3977a70373b9f672dd57b3db109110303fb3d321/docs_%EB%AC%B8%EC%84%9C/01-user-research_%EC%82%AC%EC%9A%A9%EC%9E%90%EB%A6%AC%EC%84%9C%EC%B9%98/planning-research-report_%EA%B8%B0%ED%9A%8D%EB%B3%B4%EC%99%84%EC%A1%B0%EC%82%AC%EC%A2%85%ED%95%A9%EB%B3%B4%EA%B3%A0%EC%84%9C.md)
 
 공개 GitHub develop의 기준 커밋 3977a70. 2026.12.29 조사 결과 및 A안 제작 승인, 2026.12.30 제출 예정. 실제 제출 여부·기술 선택·제품 검증 결과는 별도 기록.
+
+### 12/29 기술 결정 보완 (TECH-02)
+- Supabase는 DBMS 확정이고 SDK/접속 방식·프로젝트/권한·DDL·실제 연결과 외부 서비스 배포는 미확정·미실행. 기존 E24(SQLite)의 비교 근거는 당시 검토 이력으로만 보존한다.
+- [Supabase 공동 DB 준비 SDB01~04](supabase-setup_Supabase공동DB준비.md) (공식 자료·안전한 인수·검증), [동작감지 모델 비교 DM01~06](motion-detection-review_동작감지모델검토.md) (MediaPipe Face Landmarker + OpenCV 권고, 검증 전).

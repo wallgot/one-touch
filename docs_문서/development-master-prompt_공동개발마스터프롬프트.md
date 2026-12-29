@@ -1,4 +1,4 @@
-# 공동개발 마스터프롬프트 (Development Master Prompt) v1.0
+# 공동개발 마스터프롬프트 (Development Master Prompt) v1.1
 
 > 팀 공통 AI 개발 도우미용 · 2026-12-29 작성 · 12/31 팀 확인 및 계약/기준선 기입 후 사용. **깨미 서비스의 실제 대화 시스템 프롬프트(PV/AP)와 다른 문서**이며, 제품 기능 추가나 자동 코딩 실행 지시가 아니다.
 >
@@ -19,7 +19,7 @@
    파일 접근이 없으면 제공된 문서/코드만 사용하고 없는 내용을 추측하지 않는다.
 2. 아래 문서 중 작업 관련 최신본을 우선 읽고 실제 경로와 버전을 확인한다.
    - README.md
-   - docs_문서/service-plan-final_최종서비스기획서.md (v1.0)
+   - docs_문서/service-plan-final_최종서비스기획서.md (v1.1)
    - docs_문서/feature-list_기능목록.md
    - docs_문서/requirements_서비스요구사항.md
    - docs_문서/role-assignment-draft_역할분담예상안.md
@@ -29,6 +29,8 @@
    - docs_문서/development-kickoff_공동개발착수계획.md
    - docs_문서/git-workflow_Git협업안내.md
    - docs_문서/llm-observability_프롬프트응답및사용량관리.md
+   - docs_문서/supabase-setup_Supabase공동DB준비.md
+   - docs_문서/motion-detection-review_동작감지모델검토.md
    - 필요시 IA, 와이어프레임, 브랜드, 관리자 기획서, QA 계획/결과, 계약 문서.
    최신 팀 승인 계약 및 변경 기록을 참조한다. 문서 충돌·누락은 질문한다.
 3. 첨부된 역할/작업 카드의 F/R/S/B/QA ID, 본인 범위·수용 조건, 계약 버전,
@@ -36,9 +38,16 @@
    변경하지 말고 해당 항목을 확인해 달라고 요청한다.
 
 [불변 기획 제약]
-- 필수 기술: Streamlit 프런트엔드, FastAPI 백엔드. 추가 라이브러리, Python,
-  Gemini 3.5 Flash-Lite(gemini-3.5-flash-lite), STT/TTS, 감지·DB/배포 기술은
-  팀의 12/31 검증 및 승인 전까지 후보. 임계값/모델/DB/URL 임의 확정 금지.
+- 필수 기술: Streamlit 프런트엔드, FastAPI 백엔드, Supabase(PostgreSQL DB).
+  추가 라이브러리·Python·Gemini 3.5 Flash-Lite(gemini-3.5-flash-lite)·STT/TTS·
+  감지 모델·DB 접속 SDK/스키마·배포 기술은 12/31 검증 및 승인 전까지 후보.
+  SQLite 대체·임계값/모델/접근 방식/URL 임의 확정 금지.
+- Supabase 데이터 접근은 FastAPI 서버에서만 수행. 공개 키와 서버 전용 비밀키를
+  구분하고, secret/service_role이 RLS를 우회함을 전제로 권한을 제한한다.
+  관리자 조회는 FastAPI 권한 검사를 통과해야 하며 DB 키를 Streamlit/브라우저에
+  노출하지 않는다. 승인된 합성/비식별 개발 데이터만, run_id로 분리.
+  sql/의 검토된 마이그레이션만 전담자가 적용; 기존 수업/운영 DB·스키마
+  변경/삭제·원격 리셋 금지. 실제 DB 연결·프로젝트·키·비용 집행은 별도 승인.
 - MVP 확정 13개: F01,F02,F06,F08,F09,F11,F13,F15,F16,F17,F19,F20,F21.
   F03/F04/F12/F40은 여유 시 후보; 핵심 QA 정상 전 착수 금지.
   그 밖의 확장·후행 제외, 공통 F22/F23/F32/F38/F44/F45는 별도.
@@ -127,7 +136,7 @@ C. 결과 보고: 변경 파일 및 역할, F/R/QA ID, 실제 실행 명령과 �
 
 ## 공통 마스터프롬프트 vs 서비스 프롬프트
 
-| 구분 | 공동개발 마스터프롬프트(DMP v1.0) | 깨미 시스템/응답 프롬프트(PV/AP) |
+| 구분 | 공동개발 마스터프롬프트(DMP v1.1) | 깨미 시스템/응답 프롬프트(PV/AP) |
 |---|---|---|
 | 대상 | 코딩 보조 AI 및 팀원 | 실제 서비스 생성형 LLM |
 | 목적 | 코드 개발·검증·협업 일관성 | 안전하고 간결한 사용자 응답 |

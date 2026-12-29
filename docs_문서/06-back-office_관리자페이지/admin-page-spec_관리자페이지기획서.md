@@ -1,6 +1,6 @@
 # S6 깨미업 (KkaeMe UP) 관리자페이지 기획서 v0.7 (Back Office)
 
-> 2026-12-29 초안 / 12/31 상세 설계 검토 / 1/4~5 구현 및 QA 전. 기획 필수 R11 유지, R14~R17 추가 필수 구현 요구사항(기존 MVP 13건 별도). A01 운영 대시보드/A02 AI 응답 및 호출 이력만 최소 구현, A03 운영 및 데이터 관리 정책은 문서 기획만. Streamlit/FastAPI 확정, DBMS·공개 서비스 인증·전체 관제 시스템 미확정.
+> 2026-12-29 초안 / 12/31 상세 설계 검토 / 1/4~5 구현 및 QA 전. 기획 필수 R11 유지, R14~R17 추가 필수 구현 요구사항(기존 MVP 13건 별도). A01 운영 대시보드/A02 AI 응답 및 호출 이력만 최소 구현, A03 운영 및 데이터 관리 정책은 문서 기획만. Streamlit/FastAPI/Supabase(PostgreSQL) 확정, DB 연결·스키마·공개 서비스 인증·전체 관제 시스템 미확정.
 
 ## 1. 운영 목적 및 사용자
 
@@ -43,7 +43,7 @@
 | 평가 | AP/PV·SC·회차별 호출 ID 연결, 1~5 점수 및 안전 PASS/FAIL·근거 | 합성 입력, 평가지·실제 호출 분리 없이 연결(모의/실측 표시). |
 | 원본 영상/음성·개인정보·키 | 기본 수집/저장/공개 금지 | 안전한 장치 처리; 실제 이용자 수집은 후속 별도 검토 |
 
-FastAPI 조회 API(후보): GET /admin/llm/calls, /admin/llm/usage, /admin/llm/evaluations. Streamlit 목록·필터·KPI·간단 추이·상세. DBMS/스키마·접근 구현 접근법 12/31 검토; SQLite 우선 후보. [상세 데이터 명세](../llm-observability_프롬프트응답및사용량관리.md).
+FastAPI 조회 API(후보): GET /admin/llm/calls, /admin/llm/usage, /admin/llm/evaluations. Streamlit 목록·필터·KPI·간단 추이·상세. Supabase(PostgreSQL) 확정, 스키마·접근/권한 구현 12/31 검토; FastAPI 읽기 경로만 사용. [공동 DB 준비](../supabase-setup_Supabase공동DB준비.md). [상세 데이터 명세](../llm-observability_프롬프트응답및사용량관리.md).
 
 ## 5. 기능 수용 기준
 

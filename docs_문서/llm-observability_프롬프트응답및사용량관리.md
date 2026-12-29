@@ -11,8 +11,8 @@
 
 ## 1. 기술과 데이터 흐름
 
-- 확정: Streamlit / FastAPI. Gemini 3.5 Flash-Lite는 우선 검토 후보. 공식 모델 코드 gemini-3.5-flash-lite 확인(E20); 실제 계정 권한·모델 list/get(E30)·쿼터·한국어 응답·실제 usageMetadata·지연·비용을 12/31 짧은 스모크 테스트로 확인한 뒤 채택 판단. Google 공식 모델/호출/토큰 참고: [모델](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite), [GenerateContent](https://aistudio.google.com/api-reference/generate-content), [토큰](https://aistudio.google.com/docs/tokens). 텍스트 응답과 STT/TTS는 별도 경로. 공급자 SDK와 DBMS는 미확정이다.
-- 재시작 후 누적 조회 가능한 로컬 저장은 필수: SQLite(파이썬 표준 sqlite3) 우선 후보, 다른 로컬 영속 저장 방식 비교 가능. 12/31 스키마·트랜잭션·재시작·접근/삭제 정책 검토. 코드·DDL·실제 DB 미작성.
+- 확정: Streamlit / FastAPI / Supabase(PostgreSQL DB). Gemini 3.5 Flash-Lite는 우선 검토 후보. 공식 모델 코드 gemini-3.5-flash-lite 확인(E20); 실제 계정 권한·모델 list/get(E30)·쿼터·한국어 응답·실제 usageMetadata·지연·비용을 12/31 짧은 스모크 테스트로 확인한 뒤 채택 판단. Google 공식 모델/호출/토큰 참고: [모델](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite), [GenerateContent](https://aistudio.google.com/api-reference/generate-content), [토큰](https://aistudio.google.com/docs/tokens). 텍스트 응답과 STT/TTS는 별도 경로. LLM SDK와 Supabase 접속 방식/SDK·스키마·권한은 미확정이다.
+- 재시작 후 누적 조회 가능한 Supabase(PostgreSQL) 영속 저장은 필수. 12/31 팀 개발 DB 접근·스키마·트랜잭션·중복·재시작·접근/삭제 정책 검토. 코드·DDL·실제 DB 연결 미실시. Streamlit에서 DB 직접 접근 금지. [공동 DB 준비](supabase-setup_Supabase공동DB준비.md).
 - 기본 안전 경고는 모델·저장 호출을 기다리지 않는다. 실패 시 기존 안전 경고 및 명시적 오류/대체 문구를 표시. 지연·세션 종료 후 표시 금지와 로그 기록을 구분한다.
 
 ```mermaid

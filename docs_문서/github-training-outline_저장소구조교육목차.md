@@ -15,7 +15,7 @@ one-touch/
 ├─ .vscode/ (공통 실행 설정)
 ├─ backend/ (FastAPI)
 ├─ frontend/ (Streamlit)
-├─ sql/ (SQL 자료, DB 미확정)
+├─ sql/ (Supabase SQL 자료, 실제 테이블/권한 검증 전)
 ├─ tests/ (환경·기능 검증)
 ├─ requirements.txt (공통 설치 목록/버전 검토)
 └─ docs_문서/
