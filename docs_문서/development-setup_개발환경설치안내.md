@@ -25,7 +25,7 @@ one-touch/
 
 ## 2. 최초 받기 (Windows PowerShell, 명령 예시)
 
-전담자가 공지한 브랜치/기준 커밋을 사용한다. 초기 PR 검토 중에는 전담자가 PR 브랜치를 임시 검증 대상으로 지정할 수 있다. **팀 기능 개발은 리뷰된 develop 기준선에서만 시작**한다. 기존 clone은 git status로 변경사항을 확인한 후 git fetch origin, git switch develop, git pull --ff-only origin develop 수행한다. 로컬에 develop이 없다면 git switch -c develop --track origin/develop 사용. 변경사항이 있다면 전담자와 확인 후 진행한다.
+전담자가 공지한 브랜치/기준 커밋을 사용한다. 초기 PR 검토 중에는 전담자가 합의된 PR 브랜치를 임시 검증 대상으로 지정할 수 있다. [공동개발 착수 계획](development-kickoff_공동개발착수계획.md)의 G0~G4·인수표와 [공동개발 마스터프롬프트](development-master-prompt_공동개발마스터프롬프트.md)를 확인한다. **팀 기능 개발은 리뷰된 develop 기준선에서만 시작**한다. 기존 clone은 git status로 변경사항을 확인한 후 git fetch origin, git switch develop, git pull --ff-only origin develop 수행한다. 로컬에 develop이 없다면 git switch -c develop --track origin/develop 사용. 변경사항이 있다면 전담자와 확인 후 진행한다.
 
 ```powershell
 git clone https://github.com/wallgot/one-touch.git
@@ -79,14 +79,14 @@ flowchart LR
 
 | 테스트 | 결과 (2026-12-29) |
 |---|---|
-| Python 코드 컴파일 | 초기 연결 확인 코드 통과 |
-| HTTP 클라이언트 단위검사 | 3/3 통과(성공·타임아웃·예상과 다른 응답) |
-| 로컬 설치 | Python 3.15.2 환경에서 Streamlit 패키지 설치 실패(호환성 또는 패키지 접근 여부 미확인) |
+| Python 코드 컴파일 | develop 주요 초기 파일과 일치 대조 후 로컬 번들 Python 3.12.16 코드 7개 컴파일 통과(12/29) |
+| HTTP 클라이언트 단위검사 | CI 및 12/29 로컬 재실행 3/3 통과(성공·타임아웃·예상과 다른 응답) |
+| 로컬 설치 | 이전 Python 3.15.2 환경의 Streamlit 설치 실패(원인 미확인); 이번 번들 Python 3.12.16에는 Streamlit/FastAPI/uvicorn 미설치, 설치·두 서버 재실행은 12/31 |
 | 두 서버 실제 실행·UI | 로컬 미검증 |
-| GitHub Actions Windows/Python 3.12 | 호환성 실험용 워크플로 추가; 통과 여부는 PR 검사 결과 참조 |
-| 팀원 4명 각 PC | 미검증 |
+| GitHub Actions Windows/Python 3.12 | [PR #1](https://github.com/wallgot/one-touch/pull/1) 헤드 51e46eb에서 [환경 스모크](https://github.com/wallgot/one-touch/actions/runs/52429190902) 및 [브랜치 경로](https://github.com/wallgot/one-touch/actions/runs/52429190925) success. CPython 3.12.10 x64 / Streamlit 1.69.0 / FastAPI 0.170.1 / Uvicorn 0.58.0; pip check, 단위 3/3, 실제 HTTP 및 UI 성공·실패 표시 통과. 과거 런너 증거이며 최종 팀 버전 확정 아님 |
+| 팀원 4명 각 PC | 인수 확인 0/4; 12/31 실제 검증 예정 |
 
-자동 확인은 후보 Python 3.12(팀 버전 확정 아님)에서 실제 두 서버·UI 호출을 시험한다. 의존성 설치 후 8000/8501 포트가 비어 있을 때 `python tests/check_frameworks.py`로 재실행 가능. 자동 검사는 각 PC의 카메라·브라우저 및 실제 인수를 대체하지 않는다.
+자동 확인은 후보 Python 3.12(팀 버전 확정 아님)에서 실제 두 서버·UI 호출을 시험한다. 기획서 커밋 88cb09f는 문서 변경이며 해당 커밋 독립 실행 기록 없음. 위 CI 세 직접 패키지 버전은 재현 후보이며 CI freeze의 전체 사전 설치 목록을 무조건 잠금 파일로 채택하지 않는다. 의존성 설치 후 8000/8501 포트가 비어 있을 때 `python tests/check_frameworks.py`로 재실행 가능. 자동 검사는 각 PC의 카메라·브라우저 및 실제 인수를 대체하지 않는다.
 
 ## 6. 4인 개별 인수표 — 12/31까지
 
