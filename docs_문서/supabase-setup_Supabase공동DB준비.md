@@ -1,6 +1,10 @@
 # Supabase 공통 DB 준비·배포 및 인수 절차
 
-> 2026-12-29 TECH-02 / **확정: Supabase(PostgreSQL)**. 수업에서 사용한 도구를 활용하는 사용자 결정. SQLite 미채택. Streamlit/FastAPI 및 기존 MVP 13건, R14~R17, 역할과 50개 WBS 및 개발 일정 불변. 프로젝트 생성·계정 초대·키 발급·스키마·연동·실제 DB 검증은 아직 하지 않았다.
+> **PL-14 (2026-12-29):** **MVP 총 17건 = 사용자 서비스 F번호 13건 + 운영·AI 품질관리 R14~R17 4건.** 모두 P0 필수 구현·QA. 원본 의견 46건(F01~F45+추가 의견 1건)은 역사적 모집단으로 그대로 유지하며, 6개 공통 요구사항과 M0~M9 필수 교육 평가 과제는 MVP 17건에 중복 합산하지 않는다. R14~R17 담당·협조 및 기존 일정의 변경은 없다.
+
+> **TECH-03 (2026-12-29):** A안 기술 선정 승인. 전체 설치 DNS 실패, 실제 연동 미검증. 아래 과거 후보/기술 검토 표현은 선정 결정이 아닌 검증 과제로 읽으며, [TECH-03 기술스택 및 검증 기준](tech-stack_기술스택및검증기준.md)을 기술 결정 최신 기준으로 한다. 배포는 사용자 검증 결과 확인 후 별도 승인. MVP 17건·M0~M9·브랜드·역할·마감 불변.
+
+> 2026-12-29 TECH-02 / **확정: Supabase(PostgreSQL)**. 수업에서 사용한 도구를 활용하는 사용자 결정. SQLite 미채택. Streamlit/FastAPI 및 MVP 17건(F 13 + R14~R17 4), 역할과 50개 WBS 및 개발 일정 불변. 프로젝트 생성·계정 초대·키 발급·스키마·연동·실제 DB 검증은 아직 하지 않았다.
 
 ## 1. 서비스 경계와 준비 책임
 
@@ -92,3 +96,7 @@ sql/에서 승인된 순번/날짜 SQL과 변경 이력, 비식별 샘플만 버
 | SDB02 | [API keys](https://supabase.com/docs/guides/getting-started/api-keys) | publishable/secret 구분, secret/service_role RLS 우회 |
 | SDB03 | [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security) | 행 접근 제어, grant·정책·FastAPI 권한 시험 필요 |
 | SDB04 | [Database migrations](https://supabase.com/docs/guides/deployment/database-migrations) | SQL 변경 이력/버전 관리 개념, CLI 및 실제 migration 미채택·미실행 |
+
+
+## 교육 필수 M1~M4 공동설계 준비
+[API]( api-design_API설계서.md) · [DB](database-design_데이터베이스설계서.md). 12/31 팀 개발 DB의 ERD/DDL 후보·최소 접근, 합성 로그/정제/집계 계약 확인. uv/pandas/Redis는 가이드 제시, 정확한 버전·방식 검토; 코드/requirements/DDL은 본 단계 변경하지 않는다. 실제 제품 구현 1/4~5.

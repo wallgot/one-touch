@@ -1,5 +1,9 @@
 # 서비스 설계 문서 — v0.7 제출 전 기술구조 검토본
 
+> **PL-14 (2026-12-29):** **MVP 총 17건 = 사용자 서비스 F번호 13건 + 운영·AI 품질관리 R14~R17 4건.** 모두 P0 필수 구현·QA. 원본 의견 46건(F01~F45+추가 의견 1건)은 역사적 모집단으로 그대로 유지하며, 6개 공통 요구사항과 M0~M9 필수 교육 평가 과제는 MVP 17건에 중복 합산하지 않는다. R14~R17 담당·협조 및 기존 일정의 변경은 없다.
+
+> **TECH-03 (2026-12-29):** A안 기술 선정 승인. 전체 설치 DNS 실패, 실제 연동 미검증. 아래 과거 후보/기술 검토 표현은 선정 결정이 아닌 검증 과제로 읽으며, [TECH-03 기술스택 및 검증 기준](tech-stack_기술스택및검증기준.md)을 기술 결정 최신 기준으로 한다. 배포는 사용자 검증 결과 확인 후 별도 승인. MVP 17건·M0~M9·브랜드·역할·마감 불변.
+
 > 2026-12-29 / 챗봇 형태·실제 생성형 LLM 활용·사용자 요청 없는 개입을 사용자 지정 방향으로 적용. Streamlit(프런트엔드)·FastAPI(백엔드)·Supabase(PostgreSQL DB) 필수 확정, 나머지 기술·API/모델 공급자·배치 환경 및 세부 모듈 구현은 미확정.
 
 [기획서](service-plan-draft_서비스기획서초안.md) · [요구사항](requirements_서비스요구사항.md) · [IA](03-wireframe_와이어프레임/ia_정보구조도.md) · [와이어프레임](03-wireframe_와이어프레임/wireframe_화면설계도.md) · [기능 선정 대조표](02-feature-planning_기능기획/feature-selection-draft_기능선정협의안.md).
@@ -39,7 +43,7 @@ flowchart LR
 ### 1.1 로컬 개발·통신 구조
 
 - `frontend/`: Streamlit 서버, 사용자 UI·상태 표시·세션별 UI 상태. `backend/`: FastAPI 서버, 서비스 정책·API·LLM 호출과 필요 시 데이터 접근. 두 프로세스가 HTTP/JSON으로 통신하고 외부 API 키는 백엔드 환경에만 둔다.
-- 감지 위치는 OpenCV 로컬 전용 작업(한 프로세스만 웹캠 소유) 또는 Streamlit의 WebRTC 구성요소를 비교하여 결정한다. 지속 관찰은 UI 재실행과 분리하며 원본 영상은 원칙적으로 시연 장치에서 처리, LLM에는 최소 이벤트만 제공한다.
+- 감지 위치는 FastAPI의 OpenCV 로컬 전용 작업(한 프로세스만 웹캠 소유)을 채택한다. WebRTC는 미채택. 지속 관찰은 UI 재실행과 분리하며 원본 영상은 원칙적으로 시연 장치에서 처리, LLM에는 최소 이벤트만 제공한다.
 - 현재 코드의 `GET /health`는 환경 연결 확인용이며 아래 제품 API 명세는 **검토 후보**: 세션 시작/종료, 상태 조회, 이벤트 등록, 사용자 대화. 세션/이벤트 ID와 응답 중복 방지·오류·타임아웃·장치 해제를 합의한다.
 - `sql/`은 Supabase PostgreSQL SQL 관리용. 실제 테이블·DDL/권한 및 연결은 검증 전. `docs_문서/` 문서, `.vscode/` 실행 안내, `tests/` 확인 절차를 유지한다. [개발환경](development-setup_개발환경설치안내.md).
 
@@ -61,22 +65,45 @@ flowchart LR
 |---|---|---|
 | 프런트엔드 | Streamlit | **필수 확정** |
 | 백엔드 | FastAPI | **필수 확정** |
-| 연속 웹캠 | OpenCV 로컬 / Streamlit WebRTC 후보; 사진 캡처만으로 대체하지 않음 | 미확정 |
-| 감지 모델·규칙 | OpenCV 입력 + MediaPipe Face Landmarker 우선 후보; 모의 징후/감지 불가·임계값/오탐 검증 | 미확정 |
-| 생성형 LLM | Gemini 3.5 Flash-Lite 우선 검토 후보; 공식 모델 ID gemini-3.5-flash-lite 확인(E20), 실제 팀 계정 모델 조회/호출, 사용자/이벤트 두 경로, 맥락 활용, 응답 정책·지연·비용·키 보호 | 미확정 |
-| 음성 | TTS/고정 음성 기본 출력 및 STT MVP 확정, 브라우저 권한/오류 | 미확정 |
+| 연속 웹캠 | OpenCV 로컬 전용 작업; WebRTC 미채택, 사진 캡처만으로 대체하지 않음 | 선정 승인 / 실검증 전 |
+| 감지 모델·규칙 | OpenCV 입력 + MediaPipe Face Landmarker 채택; 모의 징후/감지 불가·임계값/오탐 검증 | 선정 승인 / 실검증 전 |
+| 생성형 LLM | Gemini 3.5 Flash-Lite 선정 승인; 공식 모델 ID gemini-3.5-flash-lite 확인(E20), 실제 팀 계정 모델 조회/호출, 사용자/이벤트 두 경로, 맥락 활용, 응답 정책·지연·비용·키 보호 | 선정 승인 / 실검증 전 |
+| 음성 | st.audio_input WAV → Gemini 전사/응답; TTS 별도 model gemini-3.8-flash-lite-tts (v1beta); winsound 독립 경고 | 선정 승인 / 실검증 전 |
 | 데이터 | 영속 LLM 로그 필수, Supabase(PostgreSQL) 확정; FastAPI만 접근, 연결/스키마·RLS/grant·삭제/개인정보 보호 | DBMS 확정 / 실제 구현·검증 전 |
 | 환경·역할 | 4인 공통 환경 배포·설치·연동 인수, 저장소·통합 전담 및 4인 역할 확정 | 인수·권한 검증 전 |
 
-12/30(수) 기획서 제출 후 확정 역할 및 전담자 업무를 인계하고 12/31 공통 환경 배포·설치 및 사전 기술/API 스모크 테스트, QA 준비를 진행한다. 제품 기능 구현은 하지 않는다. 1/4~5 실제 구현·QA·결함 수정·전체 문서 및 발표자료 완성, 1/6은 발표 전용. 나머지 세부 기술·수용 기준은 검증 후 결정. [WBS](wbs_상세업무일정표.md) · [QA 계획](07-qa_품질검증/README_QA검증안내.md).
+12/30(수) 기획서 제출 후 확정 역할 및 전담자 업무를 인계하고 12/31 재검증·승인 후 공통 환경 배포·설치 및 사전 기술/API 스모크 테스트, QA 준비를 진행한다. 제품 기능 구현은 하지 않는다. 1/4~5 실제 구현·QA·결함 수정·전체 문서 및 발표자료 완성, 1/6은 발표 전용. 나머지 세부 기술·수용 기준은 검증 후 결정. [WBS](wbs_상세업무일정표.md) · [QA 계획](07-qa_품질검증/README_QA검증안내.md).
 
 ## 4. 추가 R14~R17 구현 설계
 
-12/29 [기획 보완 조사 종합보고서 E01~E32](01-user-research_사용자리서치/planning-research-report_기획보완조사종합보고서.md) §4~5 참조. E13/E14: Streamlit 사진 위젯/프래그먼트와 연속 취득 분리, E15/E16: 로컬 카메라 한 소유자 후보 및 타임스탬프 기반 처리, E18/E19/E31/E32: 버튼 녹음과 별도 STT/TTS·자동재생 제한, E20/E21/E30: 모델 ID 및 실제 사용량 스키마, E24: SQLite 트랜잭션·동시 쓰기 당시 비교 근거(미채택). TECH-02/SDB01~04: Supabase 확정. 보고서의 ERD는 논리 모델 후보(SESSION/EVENT/INTERVENTION/LLM_ATTEMPT/PROMPT_VARIANT/EVALUATION)이며 테이블/DDL·제품 API 확정 아님. R14~R17 최소 영속 기록과 A01/A02 조회에 한정. 12/31 환경 인수·스모크에서 후보 채택 여부 및 실제 수용 기준 결정.
+12/29 [기획 보완 조사 종합보고서 E01~E32](01-user-research_사용자리서치/planning-research-report_기획보완조사종합보고서.md) §4~5 참조. E13/E14: Streamlit 사진 위젯/프래그먼트와 연속 취득 분리, E15/E16: 로컬 카메라 한 소유자 후보 및 타임스탬프 기반 처리, E18/E19/E31/E32: 버튼 녹음과 별도 STT/TTS·자동재생 제한, E20/E21/E30: 모델 ID 및 실제 사용량 스키마, E24: SQLite 트랜잭션·동시 쓰기 당시 비교 근거(미채택). TECH-02/SDB01~04: Supabase 확정. 보고서의 ERD는 논리 모델 후보(SESSION/EVENT/INTERVENTION/LLM_ATTEMPT/PROMPT_VARIANT/EVALUATION)이며 테이블/DDL·제품 API 확정 아님. R14~R17 영속 기록·조회와 M0~M9 평가층을 함께 적용. 12/31 환경 인수·스모크에서 실제 수용 기준 및 검증 결과 확인.
 
-LLM 어댑터 → 호출 시도 ID·상태·실제 모델·usageMetadata·비식별 응답 → 영속 로그 → 사용량 집계 및 평가 → FastAPI 읽기 API → Streamlit A01 운영 대시보드 / A02 AI 응답 및 호출 이력. 실패·재시도·누락·대체 구분 및 중복 제거. 안전 경고는 독립 경로이며 DB·LLM 실패에도 즉시 출력. R10 확장·전체 관리자 시스템 미확정. [추가 요구사항 명세](llm-observability_프롬프트응답및사용량관리.md) (필드·API 후보·QA). 실제 DB/코드 미작성.
+LLM 어댑터 → 호출 시도 ID·상태·실제 모델·usageMetadata·비식별 응답 → 영속 로그 → 사용량 집계 및 평가 → FastAPI 읽기 API → Streamlit A01 운영 대시보드 / A02 AI 응답 및 호출 이력. 실패·재시도·누락·대체 구분 및 중복 제거. 안전 경고는 독립 경로이며 DB·LLM 실패에도 즉시 출력. R10 확장·전체 관리자 시스템 미확정. [운영·AI MVP 명세](llm-observability_프롬프트응답및사용량관리.md) (필드·API 후보·QA). 실제 DB/코드 미작성.
 
 
 A03 운영 및 데이터 관리 정책은 문서 기획만, R10 일반 사용자 세션 이력 및 종합 운전자 관제는 미구현/확장 범위. F09 기본 경고음·F11 시각 알림은 F20 TTS와 LLM·로그 저장 실패에 독립적이다. 위 구조는 논리 설계이며 Supabase 외 후보 선택 및 실제 Supabase 연결/실행은 미검증이다.
 
 **DB 구현 경계:** Streamlit → FastAPI(접근 확인·조회·저장) → Supabase PostgreSQL. UI/감지 모듈에서 DB 직접 접근 금지. 서비스 키가 RLS를 우회하는 경우 서버 자체 권한 검증 필수. [공동 DB 계약/준비](supabase-setup_Supabase공동DB준비.md) · [감지 모델 검토](motion-detection-review_동작감지모델검토.md).
+
+
+## M0~M9 운영 처리 구조
+```mermaid
+flowchart LR
+ U["Streamlit S01"] --> M["FastAPI 공통 미들웨어"]
+ A["Streamlit A01/A02"] --> M
+ M --> P["세션/감지/경고/사용자 LLM"]
+ P --> G["Gemini 사용자용"]
+ M --> D["Supabase api_requests"]
+ P --> L["Supabase llm_attempts"]
+ D --> Q["정제·3종 통계"]
+ Q --> A
+ D --> H["운영 로그 요약"]
+ H --> GG["Gemini 운영용"]
+ H --> L
+ H --> A
+ H --> E["정답 평가·전후 실험"]
+ E --> A
+ L --> A
+ Q -. "검토" .-> R["Redis Streams (선정 승인, 미검증)"]
+```
+[API](api-design_API설계서.md), [DB](database-design_데이터베이스설계서.md), [운영 요약](log-summary-quality_로그요약품질검증.md). M1 API 로그 vs R14 호출 로그: 분모·ID 분리. 사용자 경고 독립. uv/pandas/Redis Streams 선정 승인, 실제 검증 및 배포 승인 전.

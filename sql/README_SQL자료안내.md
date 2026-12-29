@@ -5,3 +5,7 @@
 R14~R16 누적 기록의 재시작 후 조회는 사용자 지정 추가 필수다. Supabase DBMS 확정, DDL/스키마/접속 방식 미결정. 12/31 논리 스키마·보존/삭제·접근 제한 검토, 실제 구현 1/4~5. DB 데이터 덤프/로그/비밀키는 GitHub 공개 금지. [LLM 데이터 명세](../docs_문서/llm-observability_프롬프트응답및사용량관리.md).
 
 스키마·마이그레이션 SQL은 저장소·통합 담당의 검토/승인 후 이 폴더에서 버전 관리하고 팀 개발 프로젝트에만 적용한다. 기존 수업 DB 수정·리셋 금지. [DB 준비 절차](../docs_문서/supabase-setup_Supabase공동DB준비.md).
+
+
+## 교육 필수 M1~M4 공동설계 준비
+[API](../docs_문서/api-design_API설계서.md) · [DB](../docs_문서/database-design_데이터베이스설계서.md). 12/31 팀 개발 DB의 ERD/DDL 후보·최소 접근, 합성 로그/정제/집계 계약 확인. uv/pandas/Redis는 가이드 제시, 정확한 버전·방식 검토; 코드/requirements/DDL은 본 단계 변경하지 않는다. 실제 제품 구현 1/4~5.

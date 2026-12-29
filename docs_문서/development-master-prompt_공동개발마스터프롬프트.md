@@ -1,4 +1,8 @@
-# 공동개발 마스터프롬프트 (Development Master Prompt) v1.1
+# 공동개발 마스터프롬프트 (Development Master Prompt) v2.2
+
+> **PL-14 (2026-12-29):** **MVP 총 17건 = 사용자 서비스 F번호 13건 + 운영·AI 품질관리 R14~R17 4건.** 모두 P0 필수 구현·QA. 원본 의견 46건(F01~F45+추가 의견 1건)은 역사적 모집단으로 그대로 유지하며, 6개 공통 요구사항과 M0~M9 필수 교육 평가 과제는 MVP 17건에 중복 합산하지 않는다. R14~R17 담당·협조 및 기존 일정의 변경은 없다.
+
+> **TECH-03 (2026-12-29):** A안 기술 선정 승인. 전체 설치 DNS 실패, 실제 연동 미검증. 아래 과거 후보/기술 검토 표현은 선정 결정이 아닌 검증 과제로 읽으며, [TECH-03 기술스택 및 검증 기준](tech-stack_기술스택및검증기준.md)을 기술 결정 최신 기준으로 한다. 배포는 사용자 검증 결과 확인 후 별도 승인. MVP 17건·M0~M9·브랜드·역할·마감 불변.
 
 > 팀 공통 AI 개발 도우미용 · 2026-12-29 작성 · 12/31 팀 확인 및 계약/기준선 기입 후 사용. **깨미 서비스의 실제 대화 시스템 프롬프트(PV/AP)와 다른 문서**이며, 제품 기능 추가나 자동 코딩 실행 지시가 아니다.
 >
@@ -19,11 +23,12 @@
    파일 접근이 없으면 제공된 문서/코드만 사용하고 없는 내용을 추측하지 않는다.
 2. 아래 문서 중 작업 관련 최신본을 우선 읽고 실제 경로와 버전을 확인한다.
    - README.md
-   - docs_문서/service-plan-final_최종서비스기획서.md (v1.1)
+   - docs_문서/service-plan-final_최종서비스기획서.md (v2.2)
    - docs_문서/feature-list_기능목록.md
    - docs_문서/requirements_서비스요구사항.md
    - docs_문서/role-assignment-draft_역할분담예상안.md
    - docs_문서/wbs_상세업무일정표.md
+   - docs_문서/tech-stack_기술스택및검증기준.md
    - docs_문서/architecture_서비스기술구조.md
    - docs_문서/development-setup_개발환경설치안내.md
    - docs_문서/development-kickoff_공동개발착수계획.md
@@ -39,19 +44,26 @@
 
 [불변 기획 제약]
 - 필수 기술: Streamlit 프런트엔드, FastAPI 백엔드, Supabase(PostgreSQL DB).
-  추가 라이브러리·Python·Gemini 3.5 Flash-Lite(gemini-3.5-flash-lite)·STT/TTS·
-  감지 모델·DB 접속 SDK/스키마·배포 기술은 12/31 검증 및 승인 전까지 후보.
-  SQLite 대체·임계값/모델/접근 방식/URL 임의 확정 금지.
+  TECH-03 A안 선정 승인: Python 3.12.16 x64, uv 0.13.15, Uvicorn,
+  OpenCV+MediaPipe Face Landmarker/EAR, google-genai gemini-3.5-flash-lite,
+  st.audio_input WAV, gemini-3.8-flash-lite-tts(v1beta), winsound,
+  supabase 2.x, SQL/pandas, Redis Streams/redis-py, st.fragment, pytest/CI.
+  전체 설치 DNS 실패·실연동 NOT RUN. 성공한 버전에만 uv.lock을 생성하고
+  사용자 검증 결과 승인 후 배포; SQLite/WebRTC·임의 모델 대체 금지.
+  카메라는 FastAPI 로컬 전용 작업 단일 소유; F09 경고 우선/독립,
+  TTS 실패 시 F20 미통과. LLM driver/ops_summary/tts 로그 별도.
+  DB 적재 뒤 Redis XADD; 커서 조회, 장애 시 DB fallback 및 저하 표시.
+  임계값·계약·권한·외부 배포는 검토 사항.
 - Supabase 데이터 접근은 FastAPI 서버에서만 수행. 공개 키와 서버 전용 비밀키를
   구분하고, secret/service_role이 RLS를 우회함을 전제로 권한을 제한한다.
   관리자 조회는 FastAPI 권한 검사를 통과해야 하며 DB 키를 Streamlit/브라우저에
   노출하지 않는다. 승인된 합성/비식별 개발 데이터만, run_id로 분리.
   sql/의 검토된 마이그레이션만 전담자가 적용; 기존 수업/운영 DB·스키마
   변경/삭제·원격 리셋 금지. 실제 DB 연결·프로젝트·키·비용 집행은 별도 승인.
-- MVP 확정 13개: F01,F02,F06,F08,F09,F11,F13,F15,F16,F17,F19,F20,F21.
+- MVP 총 17건 모두 P0 필수 구현·QA. 사용자 서비스 F번호 13개: F01,F02,F06,F08,F09,F11,F13,F15,F16,F17,F19,F20,F21.
   F03/F04/F12/F40은 여유 시 후보; 핵심 QA 정상 전 착수 금지.
   그 밖의 확장·후행 제외, 공통 F22/F23/F32/F38/F44/F45는 별도.
-- AI 응답/로그 R14~R17 별도 필수. 실제 호출 시도·반환 모델/usage·응답·
+- 운영·AI 품질관리 MVP 4개 R14~R17: 반드시 구현·QA. 실제 호출 시도·반환 모델/usage·응답·
   지연·상태를 비식별 영속 기록하고, 누락 NULL과 실제 0을 분리한다.
   재시도는 새 ID, 동일 ID 중복 집계 금지; totalTokenCount 관측값만 합산.
   R16 AI AP01/AP02 × SC01/SC02 × 각 2회 실제 호출 목표, 공통 안전
@@ -108,6 +120,13 @@ C. 결과 보고: 변경 파일 및 역할, F/R/QA ID, 실제 실행 명령과 �
 5. 검증 — 정상/경계/실패, 실제·모의, PASS/FAIL/NOT RUN 및 근거
 6. 완료/미완료·인계·다음 단계/PR 제안
 승인 없는 실행을 하지 말고, 팀원이 직접 이해하고 실행할 수 있게 설명한다.
+
+- 강사 COURSE-01 M0~M9는 필수 평가층. MVP 17건(F 13 + R 4)과 합산·재번호화 금지. M 담당 제안은 합의 전 확정 금지. 기획서 6목차 및 API/DB 설계 계약 우선.
+- 시작 전 읽기: docs_문서/course-milestones_필수평가과제추적.md, docs_문서/api-design_API설계서.md, docs_문서/database-design_데이터베이스설계서.md, docs_문서/log-summary-quality_로그요약품질검증.md.
+- API request_id 미들웨어 기록과 LLM attempt_id는 분리. UTC, 익명 ID, route template·상태·지연, source/traffic, NULL/0·테스트·중복 분모. 원본 영상/음성·PII·헤더·키 저장 금지. 안전 경고 DB/LLM 실패 독립.
+- M3 통계 API usage/latency/errors 3종, M5 근거 ID 검증 summary; 운영용 prompt purpose=ops_summary와 사용자 AP 분리. M6 고정 정답, M7 전후 동일 조건 실제 결과. M8 A01/A02·기간/필터·빈/오류 상태. M9 회고·전원 코드 설명. 미실행 가짜 결과 금지.
+- A안 기술 선정은 승인됨; 실제 패키지·계정·장치·연동 및 배포 검증은 미통과. 임의 대체/완료 표기 금지.
+- 모든 변경 PR + 다른 팀원 리뷰. 담당자는 작업 전 M/F/R·완료 기준·인계/테스트를 확인하고 Task 보드·회고 업데이트.
 ```
 
 ## 팀원별 작업 카드 (매 대화에 아래 양식을 채워 추가)
@@ -136,7 +155,7 @@ C. 결과 보고: 변경 파일 및 역할, F/R/QA ID, 실제 실행 명령과 �
 
 ## 공통 마스터프롬프트 vs 서비스 프롬프트
 
-| 구분 | 공동개발 마스터프롬프트(DMP v1.1) | 깨미 시스템/응답 프롬프트(PV/AP) |
+| 구분 | 공동개발 마스터프롬프트(DMP v2.2) | 깨미 시스템/응답 프롬프트(PV/AP) |
 |---|---|---|
 | 대상 | 코딩 보조 AI 및 팀원 | 실제 서비스 생성형 LLM |
 | 목적 | 코드 개발·검증·협업 일관성 | 안전하고 간결한 사용자 응답 |
