@@ -2,7 +2,7 @@
 
 졸음운전 예방과 능동형 AI 안전 지원을 주제로 아이디어를 탐색하는 4인 팀 프로젝트의 공유 저장소입니다.
 
-> **현재 단계(2026-12-29): 2차 회의 후 기능 의견 취합 및 서비스 기획서·IA·와이어프레임 v0.2 검토용 초안 작성.** 제품·서비스 제작 프로세스 1–7단계를 이행합니다. **1월 4–5일은 개발·QA·문서 완성, 1월 6일은 제출본 정리·발표자 준비 및 프로젝트 발표 전용일입니다.** 2차 회의에서 각 팀원의 필수·확장 기능 의견을 모아 12/29 점심에 함께 검토·선정하는 목표를 협의했습니다. 리서치 근거로 문제 정의와 페르소나를 검토하고 기능을 선정합니다. 최초 기획서 작성 후 역할과 세부 일정을 협의합니다. 사용자 지정 방향인 **챗봇 형태·실제 생성형 LLM 활용·요청 없는 능동 개입**을 초안에 반영했습니다. **Streamlit(프런트엔드)·FastAPI(백엔드)와 로컬 공통 구조는 필수 확정 사항**입니다. 저장소 및 개발환경 관리 전담 1인을 지정하되 성명은 협의합니다. 서비스명·개별 기능·MVP·나머지 기술·개인별 담당·서비스 외부 배포 여부는 팀 합의 전이며 초안과 양식은 완료된 산출물이 아닙니다.
+> **현재 단계(2026-12-29): 2차 회의 후 기능 의견 취합 및 서비스 기획서·IA·와이어프레임 v0.3 검토용 초안 작성.** 제품·서비스 제작 프로세스 1–7단계를 이행합니다. **1월 4–5일은 개발·QA·문서 완성, 1월 6일은 제출본 정리·발표자 준비 및 프로젝트 발표 전용일입니다.** 2차 회의에서 각 팀원의 필수·확장 기능 의견을 모아 12/29 점심에 함께 검토·선정하는 목표를 협의했습니다. 리서치 근거로 문제 정의와 페르소나를 검토하고 기능을 선정합니다. 최초 기획서 작성 후 역할과 세부 일정을 협의합니다. 사용자 지정 방향인 **챗봇 형태·실제 생성형 LLM 활용·요청 없는 능동 개입**을 초안에 반영했습니다. **Streamlit(프런트엔드)·FastAPI(백엔드)와 로컬 공통 구조는 필수 확정 사항**입니다. 저장소 및 개발환경 관리 전담 1인을 지정하되 성명은 협의합니다. 서비스명·개별 기능·MVP·나머지 기술·개인별 담당·서비스 외부 배포 여부는 팀 합의 전이며 초안과 양식은 완료된 산출물이 아닙니다.
 
 ## 프로젝트 기준
 
@@ -77,6 +77,78 @@ one-touch/ (프로젝트 루트)
 - **[공통 개발환경 설치·실행·배포 안내](docs/development-setup.md)** — 기능과 무관한 연결 확인용 뼈대만 준비. 네 명 모두 같은 기준 커밋에서 독립 설치 후 연결 확인을 통과해야 본개발 시작. 자동 연결 확인 워크플로는 후보 Python 버전 실험용.
 - **[저장소·개발환경 전담자 운영](docs/repository-management.md)** — 담당자 1인 지정 필요, 개인별 배정 미정. 저장소 소유권·관리 권한 설정과 팀 공유 완료 여부는 별도 확인.
 - `sql/`은 폴더 구조만 맞춘 것이며 DB 사용·제품 저장 방식 확정이 아님. `.git`과 `.venv`는 각자 로컬에서 생성하고 복사해 공유하지 않음.
+
+## 전체 저장소 트리 — 영문 실제 경로 / 한글 역할 병기
+
+GitHub의 파일 목록에는 실제 영어 경로가 표시됩니다. 아래는 검토 PR 기준 **저장소에 추적된 전체 폴더와 파일**을 동일한 계층으로 펼친 한영 병기 안내입니다. 괄호 안의 한글은 읽기용 이름이며 실제 파일명이나 터미널 명령에 붙이지 않습니다. 실제 경로를 유지하여 실행 명령·링크·자동 검사가 깨지지 않도록 합니다. (.git/·.venv/는 로컬 생성이므로 별도 설명.)
+
+```text
+one-touch/  (원터치 프로젝트)
+├─ .github/  (GitHub 운영 설정)
+│  ├─ pull_request_template.md  (변경 검토 요청(PR) 양식)
+│  └─ workflows/  (자동 검사 작업)
+│     ├─ bootstrap-smoke.yml  (공통 개발환경 실행 자동검사)
+│     └─ branch-policy.yml  (브랜치 경로 검사)
+├─ .gitignore  (Git 공유 제외 목록)
+├─ .vscode/  (VS Code 공통 설정)
+│  ├─ extensions.json  (추천 확장 프로그램)
+│  └─ tasks.json  (공통 실행 작업)
+├─ README.md  (프로젝트 첫 안내)
+├─ backend/  (백엔드 (FastAPI))
+│  ├─ README.md  (백엔드 안내)
+│  ├─ __init__.py  (Python 패키지 초기화)
+│  └─ main.py  (백엔드 서버 시작점)
+├─ docs/  (프로젝트 문서)
+│  ├─ 01-user-research/  (01 사용자 리서치)
+│  │  ├─ README.md  (사용자 조사 안내)
+│  │  ├─ persona.md  (페르소나 정의서)
+│  │  └─ problem-definition.md  (문제 정의서)
+│  ├─ 02-feature-planning/  (02 기능 및 데이터 기획)
+│  │  ├─ README.md  (기능 기획 안내)
+│  │  └─ feature-selection-draft.md  (기능 선정 협의 초안)
+│  ├─ 03-wireframe/  (03 정보구조 및 와이어프레임)
+│  │  ├─ ia.md  (정보구조도(IA))
+│  │  └─ wireframe.md  (화면 설계도)
+│  ├─ 04-ux-ui/  (04 사용자 경험 및 화면 디자인)
+│  │  └─ README.md  (UX/UI 디자인 안내)
+│  ├─ 05-prototype/  (05 프로토타입)
+│  │  └─ README.md  (시제품 및 피드백 안내)
+│  ├─ 06-back-office/  (06 관리자페이지 기획)
+│  │  └─ admin-page-spec.md  (관리자페이지 기획서)
+│  ├─ 07-qa/  (07 품질 검증(QA))
+│  │  └─ README.md  (품질검증 계획 안내)
+│  ├─ architecture.md  (서비스·기술 구조 설계)
+│  ├─ decision-log.md  (팀 의사결정 기록)
+│  ├─ development-setup.md  (공통 개발환경 설치·실행·인수)
+│  ├─ feature-list.md  (기존 F01~F45 기능 목록)
+│  ├─ git-workflow.md  (Git 브랜치·PR 협업 안내)
+│  ├─ meetings/  (회의록)
+│  │  ├─ 2026-12-24-brainstorming.md  (12/24 1차 브레인스토밍 회의록)
+│  │  └─ 2026-12-28-feature-planning.md  (12/28 2차 기능 기획 회의록)
+│  ├─ presentation/  (발표 및 제출 준비)
+│  │  └─ README.md  (발표·제출 안내)
+│  ├─ project-plan.md  (프로젝트 일정·산출물 관리표)
+│  ├─ repository-management.md  (저장소·공통환경 전담자 업무)
+│  ├─ requirements.md  (서비스 요구사항)
+│  ├─ service-plan-draft.md  (서비스 기획서 검토 초안)
+│  ├─ service-plan-template.md  (서비스 기획서 작성 양식)
+│  ├─ test-results.md  (검증 결과 기록)
+│  └─ wbs.md  (WBS 상세 일정·업무분해표)
+├─ frontend/  (프런트엔드 (Streamlit))
+│  ├─ README.md  (프런트엔드 안내)
+│  ├─ api_client.py  (백엔드 API 호출 모듈)
+│  └─ app.py  (Streamlit 화면 시작점)
+├─ requirements.txt  (공통 설치 패키지 목록)
+├─ sql/  (SQL 자료 (DB 선정 전))
+│  └─ README.md  (SQL 자료 안내)
+└─ tests/  (검증 코드)
+   ├─ .gitkeep  (폴더 유지용 빈 파일)
+   ├─ check_frameworks.py  (두 서버 및 UI 연결 검증)
+   ├─ smoke_http.py  (서버 HTTP 연결 검사)
+   └─ test_api_client.py  (API 호출 단위 테스트)
+```
+
+**초보자용 빠른 길 찾기**: 일정은 [docs/wbs.md (WBS 상세 일정)](docs/wbs.md), 기획은 [docs/service-plan-draft.md (기획서 초안)](docs/service-plan-draft.md), 개발 시작은 [docs/development-setup.md (공통 개발환경)](docs/development-setup.md), 협업 방법은 [docs/git-workflow.md (Git 협업)](docs/git-workflow.md)에서 확인합니다. 로컬 `.git/`(Git 이력), `.venv/`(개별 가상환경)는 공유 대상이 아닙니다. **저장소 전담자는 폴더·파일 추가/삭제 PR에서 이 병기표도 갱신**합니다.
 
 ## 개발 브랜치 및 협업 규칙
 
