@@ -38,3 +38,9 @@ POST body {"from":"2027-01-04T00:00:00Z","to":"2027-01-05T00:00:00Z","traffic_ki
 
 ### TECH-03 실시간 계약 (설계, 미구현)
 - GET /admin/logs/live?cursor= : 승인된 운영자만, Redis Streams XREAD 커서·최근 이벤트·다음 커서·degraded 반환. 실제 API 요청 기록은 업무 통계와 분리. DB 저장 성공 후 XADD, Redis 실패 시 DB 조회. 실제 DTO·권한은 착수 전 합의.
+
+
+### v2.8 S01 대화 상태 계약 보완 (기존 경로 유지)
+- 세션/관찰은 /sessions, /observations, /events, /end의 기존 state·quality·warning_level을 이용하며 대화 처리와 독립한다. /chat의 기존 attempt_id·response_text/status·오류/상관 ID와 프런트의 실제 입력·STT 요청·재생 이벤트로 C0~C7을 도출한다. C0~C7 UI 상태 ID 때문에 신규 API 또는 DB 컬럼을 추가하지 않는다.
+- C1/C5는 실제 녹음/재생 이벤트가 확인될 때만 표시; 재생 관측 불가 시 C4 응답 완료/재생 가능. 스피커/마이크 권한만으로 실행을 단정하지 않는다. C2/C3 실제 요청/응답·오류에 대응. 위험 이벤트 C6은 이전 세션·일반 대화의 늦은 응답/재생을 보류 또는 무시, 기본 경고 독립. 종료 후 지연 응답은 무효 처리. 실제 통합 검증은 예정된 QA 일정.
+- [S01 상태 규약](03-wireframe_와이어프레임/wireframe_화면설계도.md).
