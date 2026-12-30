@@ -1,5 +1,7 @@
 # 서비스 설계 문서 — v0.7 제출 전 기술구조 검토본
 
+> **v2.4 (2026-12-30)**: 최신 [서비스 기획서](service-plan-final_최종서비스기획서.md) 기준. MVP 17건과 M0~M9, 기존 개발 담당 및 일정은 유지. 하단 v2.4 보완사항이 화면 설계·산출물 관리의 최신 기준이다.
+
 > **PL-14 (2026-12-29):** **MVP 총 17건 = 사용자 서비스 F번호 13건 + 운영·AI 품질관리 R14~R17 4건.** 모두 P0 필수 구현·QA. 원본 의견 46건(F01~F45+추가 의견 1건)은 역사적 모집단으로 그대로 유지하며, 6개 공통 요구사항과 M0~M9 필수 교육 평가 과제는 MVP 17건에 중복 합산하지 않는다. R14~R17 담당·협조 및 기존 일정의 변경은 없다.
 
 > **TECH-03 (2026-12-29):** A안 기술 선정 승인. 전체 설치 DNS 실패, 실제 연동 미검증. 아래 과거 후보/기술 검토 표현은 선정 결정이 아닌 검증 과제로 읽으며, [TECH-03 기술스택 및 검증 기준](tech-stack_기술스택및검증기준.md)을 기술 결정 최신 기준으로 한다. 배포는 사용자 검증 결과 확인 후 별도 승인. MVP 17건·M0~M9·브랜드·역할·마감 불변.
@@ -107,3 +109,14 @@ flowchart LR
  Q -. "검토" .-> R["Redis Streams (선정 승인, 미검증)"]
 ```
 [API](api-design_API설계서.md), [DB](database-design_데이터베이스설계서.md), [운영 요약](log-summary-quality_로그요약품질검증.md). M1 API 로그 vs R14 호출 로그: 분모·ID 분리. 사용자 경고 독립. uv/pandas/Redis Streams 선정 승인, 실제 검증 및 배포 승인 전.
+
+
+## v2.4 — 상세 기술 아키텍처(7-3)
+![로컬 PC, FastAPI, 외부 서비스 상세 아키텍처](03-wireframe_와이어프레임/assets_v2.4/architecture.png)
+
+- 로컬 작업자: 웹캠 → OpenCV → MediaPipe Face Landmarker → 눈 관찰값/품질/시간 → 상태 판단. 원본 영상은 메모리로만 처리. 기본 경고(winsound)와 고정 안전 행동 권고는 LLM·DB에 의존하지 않는다.
+- Streamlit S01~S03: 세션 시작/종료, 감지/경고 상태, 문자·정차 음성 입력. A01/A02: 운영 통계·요약·AI 호출 상세. REST JSON으로 FastAPI 연동.
+- FastAPI: /sessions, /observations, /events, /chat, /end; /admin/stats/{usage,latency,errors}, /admin/logs/{summary,live}, /admin/llm/{calls,usage,evaluations}. 구체 경로/요청/응답은 API 설계서가 기준.
+- AI 오케스트레이터: Gemini 3.5 Flash-Lite(텍스트/WAV) 및 지정 3.8 Flash-Lite TTS. driver/ops_summary/tts 구분, 실제 모델·비식별 응답·토큰·오류·지연 수집. 실패 시 사용자 기본 안전 경고 유지.
+- Supabase PostgreSQL: 세션, 감지 이벤트, API 로그, AI 호출/사용량, 요약/근거, 품질 비교(3NF 논리·물리 ERD 및 권한). 정제 및 SQL/pandas 기반 통계의 원본.
+- Redis Cloud Streams: DB 적재 후 화면 갱신 이벤트; 실패 시 DB 조회·저하 표기. 인증키 서버 측, 원본 영상 미적재. 외부 배포는 범위 제외.
