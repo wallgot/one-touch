@@ -1,8 +1,8 @@
-# 깨미업(KkaeMe UP) 서비스 기획서 v2.4
+# 깨미업(KkaeMe UP) 서비스 기획서 v2.5
 원터치(One Touch) | 2026.12.30
 
 ## 1. 한 줄 요약 / 2. 배경 및 문제 — 깨미업 (KkaeMe UP)
-원터치(One Touch)  |  서비스 기획서  |  2026.12.30  |  v2.4
+원터치(One Touch)  |  서비스 기획서  |  2026.12.30  |  v2.5
 운전자의 행동에서 졸음 의심 징후를 관찰하고, 위험 상황에 먼저 개입하여 안전한 정차와 휴식을 안내하는 능동형 AI 안전 지원 서비스.
 Wake me up! KkaeMe UP!  필요한 순간, 먼저 말을 거는 AI 동승자
 ### 2. 배경과 문제
@@ -30,8 +30,8 @@ Wake me up! KkaeMe UP!  필요한 순간, 먼저 말을 거는 AI 동승자
 ### 사용자 설정에 참고한 문헌·출처
 [E04·E05 NHTSA, Drowsy Driving — 위험 맥락과 수면·휴식 권고](https://www.nhtsa.gov/risky-driving/drowsy-driving)
 [E06 경찰청 정책브리핑 (2024.4.5) — 국내 졸음운전 사고 2019~2023](https://www.korea.kr/news/policyNewsView.do?newsId=148927915)
-[E07 Cai et al. (2021), Awareness of sleepiness while driving. DOI: 10.1016/j.smrv.2021.101533](https://pubmed.ncbi.nlm.nih.gov/34461582/)
-[E08 Abe (2023), PERCLOS-based technologies for detecting drowsiness. DOI: 10.1093/sleepadvances/zpad006](https://pubmed.ncbi.nlm.nih.gov/37193281/)
+[E07 Cai et al. (2021), Awareness of sleepiness while driving. DOI: 10.1016/j.smrv.2021.101533](https://www.sciencedirect.com/science/article/abs/pii/S1087079221001180)
+[E08 Abe (2023), PERCLOS-based technologies for detecting drowsiness. DOI: 10.1093/sleepadvances/zpad006](https://doi.org/10.1093/sleepadvances/zpad006)
 [E12 전국졸음쉼터 표준데이터 — 확장 기능의 데이터 자원](https://www.data.go.kr/data/15028203/standard.do)
 E07은 34개 연구 고찰에서 졸음 자각이 가능한 경우가 많음을 보여 준다. E08은 눈 감김 비율의 활용과 개인·환경 차이 등 제약을 논한다. 단순 깜빡임 수나 EAR만으로 졸음을 정확히 진단한다는 근거가 아니다.
 
@@ -124,7 +124,8 @@ M0~M9는 기능 17건을 보완하는 필수 설계·운영·검증 영역이다
 
 ## 5. 화면 설계 / 5-1 IA — 정보 구조도(IA)
 운전자 서비스와 운영자 영역을 분리하고 화면 상태를 별도 정의한다.
-로컬 앱 → 운전자 S01~S03 → 운영자 A01~A02
+![운전자와 운영자의 독립 정보 구조](./03-wireframe_와이어프레임/assets_v2.5/ia-hierarchy.png)
+로컬 앱에서 운전자 서비스(S01~S03)와 운영자 영역(A01~A02)은 독립된 진입 경로를 갖는다. 운전자 화면에서 운영자 영역으로 이동하는 경로는 제공하지 않으며 운영자 접근은 제한한다.
 
 | 화면 ID / 화면 | 주요 요소 | 권한 / 연결 기능 |
 | --- | --- | --- |
@@ -188,9 +189,9 @@ st.dataframe와 선택 상세 컨테이너. 운영자 접근 제한, 비식별 �
 | 웹캠 관찰값·감지 이벤트 | PC 웹캠 / 감지 모듈 | 프레임은 메모리에서 처리하고 상태·시간·실측/합성 구분 이벤트만 기록 | 졸음 판단, 재관찰, 안내 | 감지 담당 |
 | API 요청·응답 메타데이터 | FastAPI 미들웨어 | 요청 ID, 정규화 경로, 메서드, 상태코드, 지연시간, 익명 세션/사용자 ID, UTC; 헤더·본문 원본 제외 | 요청량·지연·오류 분석 | 저장소·통합 담당 (API 통합) |
 | LLM 생성·호출 기록 | Gemini API 응답 | 호출 ID, 목적, 요청/실제 모델, 비식별 응답, 오류, 토큰, 지연, 페르소나·프롬프트·사례 ID | AI 응답 및 사용량 관리 | 저장소·통합 담당 / 팀장·AI 담당 |
-| 정제 결과·통계 | API 로그 | 결측·중복 처리, 테스트/health 분리, UTC 기간, 3종 집계 | 운영 통계 및 추이 | 운영 분석 영역 (M2/M3) |
-| 요약·근거 로그 | 운영 AI / 정제 데이터 | 요약 ID, 기간·필터·근거 로그 ID, 모델·버전, 결과 | 운영 이상 징후·원인 확인 | 운영 AI 영역 (M5) |
-| 품질 측정·피드백 | 고정 검증 사례·검수 | 사용자 안내 비교와 운영 요약 개선 실험을 별도 기록; 익명 검수자 ID | 품질 검증 및 개선 | 팀장·AI 담당 / 화면·QA |
+| 정제 결과·통계 | API 로그 | 결측·중복 처리, 테스트/health 분리, UTC 기간, 3종 집계 | 운영 통계 및 추이 | 감지 담당 (M2/M3) / 저장소·통합 담당 (API 연계) |
+| 요약·근거 로그 | 운영 AI / 정제 데이터 | 요약 ID, 기간·필터·근거 로그 ID, 모델·버전, 결과 | 운영 이상 징후·원인 확인 | 팀장·AI 담당 (M5) / 저장소·통합 담당 (API 연계) |
+| 품질 측정·피드백 | 고정 검증 사례·검수 | 사용자 안내 비교와 운영 요약 개선 실험을 별도 기록; 익명 검수자 ID | 품질 검증 및 개선 | 팀장·AI 담당 (R16/M6/M7) / 프런트·QA 담당 (교차 검증) |
 
 ### 데이터 보호 및 정제
 UTC로 저장하고 KST로 표시하며 기간은 [from, to)로 처리한다. API 원본 본문·인증 헤더·키·IP·얼굴 영상·음성 원본은 저장하지 않는다. 응답 텍스트는 비식별 처리하며 실제 호출과 합성·테스트를 구분한다. 요청 ID 중복은 제거하고 충돌은 분리한다. 미제공 값(NULL)과 실제 0을 구별한다.
@@ -256,7 +257,14 @@ Supabase에 적재한 데이터를 기준으로 통계를 계산하며 Redis Str
 | 통합 시연 | 두 서버·웹캠·음성·AI·DB 및 운영 화면 관통 검증, 결과·한계 기록 |
 
 ### 필수 설계 및 구현 산출물
-API 설계서, 화면 설계서(IA·와이어프레임·운영 대시보드), 데이터베이스 설계서(제3정규형·논리/물리 ERD), 운영 대시보드 구현, 실행 가능한 소스코드, 통합 검증 결과 및 시연 자료.
+| ID / 산출물 | 작성·완료 책임 | 교차 검토 | 최종 승인 |
+| --- | --- | --- | --- |
+| DEL01 API 설계 문서 | 저장소·통합 담당 | 감지·AI·프런트·QA 담당 | 팀장 |
+| DEL02 화면 설계서(IA·흐름도·와이어프레임·운영 대시보드) | 프런트·QA 담당 | 저장소·통합·AI·감지 담당 | 팀장 |
+| DEL03 데이터베이스 설계서(3NF·논리/물리 ERD·DDL) | 저장소·통합 담당 | 감지·AI·프런트·QA 담당 | 팀장 |
+| DEL04 운영 대시보드 구현 결과물 | 프런트·QA 담당 | 저장소·통합·AI·감지 담당 | 팀장 |
+
+1/5 종료 전 4종 산출물과 실행 소스코드·통합 QA·발표 자료를 동결한다. 작성·완료 담당은 실제 개발 결과와 설계서를 대조하고 검토자는 교차 검증한다. 세부 책임 및 수용 기준은 [M0~M9 및 필수 산출물 책임표](course-milestones_필수평가과제추적.md)를 따른다.
 화면은 설계 예시이며 실제 측정값을 표시하지 않는다. 제품 기능과 개선 효과는 구현·검증 이후 결과 문서에서 확인한다. 회원 관리, 차량 관제, 외부 배포 및 전체 설정 UI는 현재 범위에서 제외한다.
 
 ## 별첨 A — 개발 일정 및 팀 역할
@@ -274,13 +282,13 @@ API 설계서, 화면 설계서(IA·와이어프레임·운영 대시보드), �
 
 | 팀원 | 역할 | 핵심 책임 |
 | --- | --- | --- |
-| 팀장·AI 담당 | 팀장 / AI 대화·음성 / 발표 | AI 대화·양방향 개시, 음성 입출력과 페르소나별 응답 품질(R16) |
-| 저장소·통합 담당 | 저장소·개발환경 / 백엔드·통합 / 시연 | 선제 개입·경고 단계·안전 권고, API·DB 통합, AI 호출 기록 및 사용량(R14·R15) |
-| 감지 담당 | 웹캠 관찰·졸음 판단 | 연속 관찰, 눈 깜빡임 감지, 졸음 의심 판단 및 재개입 |
-| 프런트·QA 담당 | 프런트엔드·경고·QA | 경고음·시각 알림, Streamlit UI 및 운영 대시보드(R17), 교차 검증; Notion 산출물 관리 담당 |
+| 팀장·AI 담당 | 팀장 / AI 대화·음성 / 발표 | AI 대화·양방향 개시, 음성 입출력과 페르소나별 응답 품질(R16); M0/M5/M6/M7/M9 책임, 산출물 최종 승인 |
+| 저장소·통합 담당 | 저장소·개발환경 / 백엔드·통합 / 시연 | 선제 개입·경고 단계·안전 권고, API·DB 통합, AI 호출 기록 및 사용량(R14·R15); M1/M4 및 DEL01/03 작성·완료 책임 |
+| 감지 담당 | 웹캠 관찰·졸음 판단 | 연속 관찰, 눈 깜빡임 감지, 졸음 의심 판단 및 재개입; M2/M3 정제·통계 책임 |
+| 프런트·QA 담당 | 프런트엔드·경고·QA | 경고음·시각 알림, Streamlit UI 및 운영 대시보드(R17), M8, DEL02/04 작성·완료 및 교차 검증; Notion 산출물 관리 담당 |
 
 ### 협업 및 품질 관리
-GitHub는 소스·설계 원본과 변경 이력, Notion은 산출물 인덱스·최신 버전·검토 및 제출본 링크를 관리한다. 프런트·QA 담당은 인덱스·누락 확인과 제출본 정리를 담당하고, 각 작업자는 자신의 산출물과 링크를 등록한다. 팀장·AI 담당은 최종 제출 확인, 저장소·통합 담당는 저장소·버전 정합성을 담당한다.
+GitHub는 소스·설계 원본과 변경 이력, Notion은 산출물 인덱스·최신 버전·검토 및 제출본 링크를 관리한다. 프런트·QA 담당은 인덱스·누락 확인과 제출본 정리를 담당하고, 각 작업자는 자신의 산출물과 링크를 등록한다. 팀장·AI 담당은 최종 제출 확인, 저장소·통합 담당은 저장소·버전 정합성을 담당한다.
 기술 검증과 환경 인수 후 개발에 착수한다. 1월 5일 구현·검증 및 산출물 정리를 완료하고 1월 6일은 발표 및 시연에 집중한다.
 
 ## 별첨 B — 사용자 이해 및 유사 사례
@@ -316,10 +324,10 @@ GitHub는 소스·설계 원본과 변경 이력, Notion은 산출물 인덱스�
 - E04 [NHTSA Drowsy Driving (단독 운전자)](https://www.nhtsa.gov/risky-driving/drowsy-driving)
 - E05 [NHTSA 동일 자료 (휴식·수면 권고)](https://www.nhtsa.gov/risky-driving/drowsy-driving)
 - E06 [경찰청 정책브리핑 2024-04-05 (2019~23)](https://www.korea.kr/news/policyNewsView.do?newsId=148927915)
-- E07 [Cai 외(2021) PMID 34461582, 체계적 고찰](https://pubmed.ncbi.nlm.nih.gov/34461582/)
-- E08 [Abe(2023) PMID 37193281, PERCLOS 리뷰](https://pubmed.ncbi.nlm.nih.gov/37193281/)
+- E07 [Cai 외(2021) PMID 34461582, 체계적 고찰](https://www.sciencedirect.com/science/article/abs/pii/S1087079221001180)
+- E08 [Abe(2023) PMID 37193281, PERCLOS 리뷰](https://doi.org/10.1093/sleepadvances/zpad006)
 - E09 [현대 GN7 2026 DAW 설명서](https://ownersmanual.hyundai.com/full_webhelp/GN7/2026/en_GN/idc8ee089f88a.html)
-- E10 [Seeing Machines Guardian Gen3 FAQ p.10](https://seeingmachines.com/wp-content/uploads/2024/12/Guardian-Generation-3-Brochure-WEB.pdf#page=10)
+- E10 [Seeing Machines Guardian 공식 제품 페이지](https://seeingmachines.com/products/fleet/)
 - E11 [Google Gemini Live 도움말(Android)](https://support.google.com/gemini/answer/15274899?hl=en-gb)
 - E12 [공공데이터포털 전국졸음쉼터(2026-03-05)](https://www.data.go.kr/data/15028203/standard.do)
 - E13 [Streamlit st.camera_input](https://docs.streamlit.io/develop/api-reference/widgets/st.camera_input)
@@ -343,3 +351,4 @@ GitHub는 소스·설계 원본과 변경 이력, Notion은 산출물 인덱스�
 - E32 [Google Gemini 3.8 Flash-Lite TTS](https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts)
 E01~E03은 내부 기획 논의이며 독립된 사용자 조사에 해당하지 않는다. E04~E12는 안전 자료·문헌·유사 사례이며 나머지는 기술 및 안전 관련 자료다. 출처 ID는 조사 기록과 연결하기 위해 그대로 유지한다.
 [사용자·기술·운영·안전 조사 종합 자료](https://github.com/wallgot/one-touch/blob/3977a70373b9f672dd57b3db109110303fb3d321/docs_%EB%AC%B8%EC%84%9C/01-user-research_%EC%82%AC%EC%9A%A9%EC%9E%90%EB%A6%AC%EC%84%9C%EC%B9%98/planning-research-report_%EA%B8%B0%ED%9A%8D%EB%B3%B4%EC%99%84%EC%A1%B0%EC%82%AC%EC%A2%85%ED%95%A9%EB%B3%B4%EA%B3%A0%EC%84%9C.md)
+출처 링크는 2026-12-30 재확인했으며 E07은 출판사 초록 페이지, E08은 DOI 연결, E10은 제조사 공식 제품 페이지로 연결한다. E07 전문 접근은 구독 등의 제한이 있을 수 있다.
