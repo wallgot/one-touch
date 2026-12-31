@@ -1,5 +1,7 @@
 # 서비스 설계 문서 — v0.7 제출 전 기술구조 검토본
 
+> **v2.12 기준(2026-12-31)**: 실내·안전 정차 PC 웹앱, 시작 버튼 후 버튼식 음성 입력(STT/TTS), 문자 입력 대체 없음. STT 실패 시 음성 재질문, 반복 실패 시 대화 보류. 직접 졸음 호소 시 안전 안내 우선(F17/F19/F21/F16), 관찰 기반 F06과 구분. F18 호출어(Wake Word), 주행 중 최소 표시, 모바일 백그라운드·앱 전환 복귀는 후속 개발. MVP 17건·기술스택·M0~M9·역할·WBS 유지.
+
 > **v2.4 (2026-12-30)**: 최신 [서비스 기획서](service-plan-final_최종서비스기획서.md) 기준. MVP 17건과 M0~M9, 기존 개발 담당 및 일정은 유지. 하단 v2.4 보완사항이 화면 설계·산출물 관리의 최신 기준이다.
 
 > **PL-14 (2026-12-29):** **MVP 총 17건 = 사용자 서비스 F번호 13건 + 운영·AI 품질관리 R14~R17 4건.** 모두 P0 필수 구현·QA. 원본 의견 46건(F01~F45+추가 의견 1건)은 역사적 모집단으로 그대로 유지하며, 6개 공통 요구사항과 M0~M9 필수 교육 평가 과제는 MVP 17건에 중복 합산하지 않는다. R14~R17 담당·협조 및 기존 일정의 변경은 없다.
@@ -58,7 +60,7 @@ flowchart LR
 | Chat Session / LLM | 사용자/이벤트 대화 문맥과 생성 응답 | 입력 종류, 필요한 세션 메시지, 이벤트 요약, 생성 성공/오류 | R04,R05 생성형 LLM 필수 방향, 공급자 미정 |
 | UI/Voice | 메시지 구분·웹캠 상태·TTS, STT MVP 확정 | 시스템 경고 / 생성 응답 / 오류 / 입력·출력 상태 | R01~R06,R08 MVP 확정; R07 세션 기본 보완 |
 | Session/Data | 시작·종료·장치 해제·최소 이벤트 | 세션 ID·상태, 일반 사용자 기록은 미정, R14~R16 로그 영속 저장 필수 | R07,R10,R14~R16 |
-| LLM Observability | 호출·응답·토큰·AP/PV 평가 이력 | 실제 metadata, 시도 ID, 비식별 응답 및 누계 | R14~R16 추가 필수 |
+| LLM Observability | 호출·응답·토큰·AP/PV 평가 이력 | 실제 metadata, 시도 ID, 개인정보 마스킹 후 응답 및 누계 | R14~R16 추가 필수 |
 | Admin | 로컬 제한 누계 및 호출 상세 | FastAPI 읽기 조회, Streamlit A01 운영 대시보드 / A02 AI 응답 및 호출 이력 | R17 추가 필수, R11/A03 정책 기획 |
 
 ## 3. 기술 결정 기록 (검증 후)
@@ -80,7 +82,7 @@ flowchart LR
 
 12/29 [기획 보완 조사 종합보고서 E01~E32](01-user-research_사용자리서치/planning-research-report_기획보완조사종합보고서.md) §4~5 참조. E13/E14: Streamlit 사진 위젯/프래그먼트와 연속 취득 분리, E15/E16: 로컬 카메라 한 소유자 후보 및 타임스탬프 기반 처리, E18/E19/E31/E32: 버튼 녹음과 별도 STT/TTS·자동재생 제한, E20/E21/E30: 모델 ID 및 실제 사용량 스키마, E24: SQLite 트랜잭션·동시 쓰기 당시 비교 근거(미채택). TECH-02/SDB01~04: Supabase 확정. 보고서의 ERD는 논리 모델 후보(SESSION/EVENT/INTERVENTION/LLM_ATTEMPT/PROMPT_VARIANT/EVALUATION)이며 테이블/DDL·제품 API 확정 아님. R14~R17 영속 기록·조회와 M0~M9 평가층을 함께 적용. 12/31 환경 인수·스모크에서 실제 수용 기준 및 검증 결과 확인.
 
-LLM 어댑터 → 호출 시도 ID·상태·실제 모델·usageMetadata·비식별 응답 → 영속 로그 → 사용량 집계 및 평가 → FastAPI 읽기 API → Streamlit A01 운영 대시보드 / A02 AI 응답 및 호출 이력. 실패·재시도·누락·대체 구분 및 중복 제거. 안전 경고는 독립 경로이며 DB·LLM 실패에도 즉시 출력. R10 확장·전체 관리자 시스템 미확정. [운영·AI MVP 명세](llm-observability_프롬프트응답및사용량관리.md) (필드·API 후보·QA). 실제 DB/코드 미작성.
+LLM 어댑터 → 호출 시도 ID·상태·실제 모델·usageMetadata·개인정보 마스킹 후 응답 → 영속 로그 → 사용량 집계 및 평가 → FastAPI 읽기 API → Streamlit A01 운영 대시보드 / A02 AI 응답 및 호출 이력. 실패·재시도·누락·대체 구분 및 중복 제거. 안전 경고는 독립 경로이며 DB·LLM 실패에도 즉시 출력. R10 확장·전체 관리자 시스템 미확정. [운영·AI MVP 명세](llm-observability_프롬프트응답및사용량관리.md) (필드·API 후보·QA). 실제 DB/코드 미작성.
 
 
 A03 운영 및 데이터 관리 정책은 문서 기획만, R10 일반 사용자 세션 이력 및 종합 운전자 관제는 미구현/확장 범위. F09 기본 경고음·F11 시각 알림은 F20 TTS와 LLM·로그 저장 실패에 독립적이다. 위 구조는 논리 설계이며 Supabase 외 후보 선택 및 실제 Supabase 연결/실행은 미검증이다.
@@ -112,11 +114,15 @@ flowchart LR
 
 
 ## v2.4 — 상세 기술 아키텍처(7-3)
-![로컬 PC, FastAPI, 외부 서비스 상세 아키텍처](03-wireframe_와이어프레임/assets_v2.4/architecture.png)
+![로컬 PC, FastAPI, 외부 서비스 상세 아키텍처](03-wireframe_와이어프레임/assets_v2.12/architecture.png)
 
 - 로컬 작업자: 웹캠 → OpenCV → MediaPipe Face Landmarker → 눈 관찰값/품질/시간 → 상태 판단. 원본 영상은 메모리로만 처리. 기본 경고(winsound)와 고정 안전 행동 권고는 LLM·DB에 의존하지 않는다.
-- Streamlit S01~S03: 세션 시작/종료, 감지/경고 상태, 문자·정차 음성 입력. A01/A02: 운영 통계·요약·AI 호출 상세. REST JSON으로 FastAPI 연동.
+- Streamlit S01~S03: 세션 시작/종료, 감지/경고 상태, 정차 시 버튼식 음성 입력. A01/A02: 운영 통계·요약·AI 호출 상세. REST JSON으로 FastAPI 연동.
 - FastAPI: /sessions, /observations, /events, /chat, /end; /admin/stats/{usage,latency,errors}, /admin/logs/{summary,live}, /admin/llm/{calls,usage,evaluations}. 구체 경로/요청/응답은 API 설계서가 기준.
-- AI 오케스트레이터: Gemini 3.5 Flash-Lite(텍스트/WAV) 및 지정 3.8 Flash-Lite TTS. driver/ops_summary/tts 구분, 실제 모델·비식별 응답·토큰·오류·지연 수집. 실패 시 사용자 기본 안전 경고 유지.
+- AI 오케스트레이터: Gemini 3.5 Flash-Lite(텍스트/WAV) 및 지정 3.8 Flash-Lite TTS. driver/ops_summary/tts 구분, 실제 모델·개인정보 마스킹 후 응답·토큰·오류·지연 수집. 실패 시 사용자 기본 안전 경고 유지.
 - Supabase PostgreSQL: 세션, 감지 이벤트, API 로그, AI 호출/사용량, 요약/근거, 품질 비교(3NF 논리·물리 ERD 및 권한). 정제 및 SQL/pandas 기반 통계의 원본.
 - Redis Cloud Streams: DB 적재 후 화면 갱신 이벤트; 실패 시 DB 조회·저하 표기. 인증키 서버 측, 원본 영상 미적재. 외부 배포는 범위 제외.
+
+
+### v2.12 데이터 관리 기준
+기록은 임의 발급 세션 ID 기준. 얼굴·음성 원본, API 원본 본문·인증 헤더·키·IP 저장 금지. 개인정보 없는 검증 사례 사용, AI 응답 텍스트는 전화번호·이메일 패턴 마스킹 후 저장하며 개인정보가 확인되면 응답 텍스트를 제외하고 호출 정보만 기록. 완전한 익명화나 비식별화 구현을 뜻하지 않음.
