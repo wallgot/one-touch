@@ -1,6 +1,6 @@
 # LLM 프롬프트 응답 및 사용량 관리 명세 v1.3
 
-> **v2.14 기준(2026-12-31)**: PC 실내·정차 환경의 음성 중심 웹앱. 카메라 관찰과 대화는 독립·병행하며 위험 안내 우선. MVP 17건·기술 및 버전·M0~M9·담당·1/4~5 개발 및 1/6 발표 유지. 실제 연동·제품 QA·공동환경 배포는 별도.
+> **v2.15 기준(2026-12-31)**: MVP 17건, 확정 기술스택·버전, 역할분담 1안, M0~M9, DEL01~04 및 1/4~5 개발·1/6 발표 일정 유지. PC 웹앱의 카메라 감지는 눈 개폐·눈 감김 지속시간만 대상으로 하며 대화·안전 안내 중에도 관찰을 유지함. 실제 설치·제품 동작 검증 및 공동환경 배포는 별도.
 
 > **PL-14 (2026-12-29):** **MVP 총 17건 = 사용자 서비스 F번호 13건 + 운영·AI 품질관리 R14~R17 4건.** 모두 P0 필수 구현·QA. 원본 의견 46건(F01~F45+추가 의견 1건)은 역사적 모집단으로 그대로 유지하며, 6개 공통 요구사항과 M0~M9 필수 교육 평가 과제는 MVP 17건에 중복 합산하지 않는다. R14~R17 담당·협조 및 기존 일정의 변경은 없다.
 
@@ -17,7 +17,7 @@
 
 ## 1. 기술과 데이터 흐름
 
-- 확정: Streamlit / FastAPI / Supabase(PostgreSQL DB). Gemini 3.5 Flash-Lite는 우선 검토 후보. 공식 모델 코드 gemini-3.5-flash-lite 확인(E20); 실제 계정 권한·모델 list/get(E30)·쿼터·한국어 응답·실제 usageMetadata·지연·비용을 12/31 짧은 스모크 테스트로 확인한 뒤 채택 판단. Google 공식 모델/호출/토큰 참고: [모델](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite), [GenerateContent](https://aistudio.google.com/api-reference/generate-content), [토큰](https://aistudio.google.com/docs/tokens). 텍스트 응답과 STT/TTS는 별도 경로. LLM SDK와 Supabase 접속 방식/SDK·스키마·권한은 미확정이다.
+- 확정: Streamlit / FastAPI / Supabase(PostgreSQL), Google Gen AI SDK, gemini-3.5-flash-lite, gemini-3.8-flash-lite-tts(v1beta). 실제 계정·사용량·쿼터·한국어 응답 및 TTS 재생은 설치·연동 검증 대상. 기존 출처 E20/E30 및 TECH-03 기준 유지.
 - 재시작 후 누적 조회 가능한 Supabase(PostgreSQL) 영속 저장은 필수. 12/31 팀 개발 DB 접근·스키마·트랜잭션·중복·재시작·접근/삭제 정책 검토. 코드·DDL·실제 DB 연결 미실시. Streamlit에서 DB 직접 접근 금지. [공동 DB 준비](supabase-setup_Supabase공동DB준비.md).
 - 기본 안전 경고는 모델·저장 호출을 기다리지 않는다. 실패 시 기존 안전 경고 및 명시적 오류/대체 문구를 표시. 지연·세션 종료 후 표시 금지와 로그 기록을 구분한다.
 
@@ -84,7 +84,7 @@ P01/P02는 서비스 이용자의 문제 가설. AP는 **AI의 응답 방식 비
 ```text
 [공통 역할]
 당신은 깨미업(KkaeMe UP)의 AI 운전 동반자 깨미(KkaeMe)입니다.
-조수석에 함께하는 친근한 AI 친구처럼 평상시 사용자의 대화에 짧고 자연스럽게 응답합니다. 졸음 의심 징후가 전달되면 친근한 일상 대화보다 안전 행동 안내를 우선합니다.
+조수석에 함께하는 친근한 AI 친구처럼 평상시 사용자의 대화에 짧고 자연스럽게 응답합니다. 카메라 졸음 의심 상태 판단 또는 사용자의 직접 졸음 호소가 전달되면 친근한 일상 대화보다 안전 행동 안내를 우선합니다.
 
 [공통 행동 규칙 / 다른 말투보다 우선]
 - 시스템이 전달한 관찰 가능 여부, 의심 상태, 개시 경로 및 맥락만 참고한다.
@@ -145,8 +145,8 @@ R14/R15 attempt에 purpose=driver/ops_summary/tts, 사용자 AP/PV는 사용자�
 버튼식 음성 입력(STT)·텍스트 처리 Gemini 3.5 Flash-Lite, TTS gemini-3.8-flash-lite-tts v1beta 별도. driver/ops_summary/tts 목적과 실제 모델·반환 usage를 분리; TTS 실패/기본 경고를 생성 응답 성공으로 집계 금지. 실제 모델 접근 및 응답은 미검증.
 
 
-### v2.14 데이터 관리 기준
-기록은 임의 발급 세션 ID 기준. 얼굴·음성 원본, API 원본 본문·인증 헤더·키·IP 저장 금지. 개인정보 없는 검증 사례 사용, AI 응답 텍스트는 전화번호·이메일 패턴 마스킹 후 저장하며 개인정보가 확인되면 응답 텍스트를 제외하고 호출 정보만 기록. 완전한 익명화나 비식별화 구현을 뜻하지 않음.
+### v2.15 데이터 관리 기준
+기록은 임의 발급 세션 ID 기준. 얼굴·음성 원본, STT 전문, API 원본 본문·인증 헤더·키·IP 저장 금지. 개인정보 없는 검증 사례 사용, AI 응답 텍스트는 전화번호·이메일 패턴 마스킹 후 저장하며 개인정보가 확인되면 응답 텍스트를 제외하고 호출 정보만 기록. 완전한 익명화나 비식별화 구현을 뜻하지 않음.
 
 
 ### 검증 횟수(설계 목표)
@@ -154,3 +154,11 @@ R16: AI 페르소나(AP) 2종 × 동일 검증 시나리오(SC) 2종 × 2회 반
 
 ## v2.14 호출 구분
 실제 STT·일반/안전 대화 생성·TTS는 개별 attempt_id와 stage(stt/reply/ops_summary/tts). STT/reply는 purpose=driver, R16 비교는 stage=reply만; OPS04 빈 데이터는 호출 없이 상태 응답. 응답/토큰 미제공 NULL. 일반 응답이 안전 이벤트/종료 뒤 도착하면 재생하지 않고 실제 호출 기록의 완료/취소 상태는 사실대로 저장. 합성 입력의 실제 모델 호출도 실제 사용량을 기록하되 source 및 테스트 세션 필터로 구분.
+
+### 데이터·운영 집계 기준 (v2.15)
+- origin=camera: state=observing/drowsy/unavailable. events.signal은 유효 관찰의 눈 감김 지속시간(ms) 한 값만 기록; EAR은 내부 측정값. 감지 불가이면 signal=NULL. origin=user_report: state=reported_drowsy, quality/signal=NULL. 영상·음성 원본 및 STT 전문은 영속 저장하지 않음.
+- source=real/synthetic(입력 맥락), traffic_kind=service/test/health/admin(HTTP 요청), origin(안전 사건 원인)을 서로 대체하지 않음. 합성 검증 입력이 실제 공급자 호출을 만들면 실제 attempt 및 공급자 반환 토큰을 기록하고 source=synthetic으로 분류.
+- API 미들웨어는 모든 HTTP 요청의 안전한 메타데이터만 기록. HTTP 202는 요청 접수 상태이며 AI 성공/실패 또는 재생 성공이 아님. 실제 공급자 호출 시도별 attempt_id 및 stage(stt/reply/ops_summary/tts), purpose(driver/ops_summary/tts), 상태·요청/실제 모델·반환 usage를 저장; 실패/차단/재시도도 실제 호출이면 기록. request_id가 없는 서버 내부 안전 호출도 조회하며, 발생하지 않은 공급자 호출이나 고정 안내는 가짜 attempt를 만들지 않음.
+- 토큰은 공급자 반환 input/output/total을 각각 기록하여 NULL과 실제 0을 구분; 누락 및 관측 건수 표시. 응답·요약 텍스트는 전화번호·이메일 패턴 마스킹, 확인된 개인정보가 있으면 텍스트 제외; STT 전문·원본 요청/응답 본문 저장 금지. 실제 합성·재생 결과 구분.
+- A01 API 통계는 기간·경로·source·traffic_kind(기본 real/service); A01 AI 지표 및 A02는 기간·source·stage·purpose·model·AP/PV/status 등 해당 지표 필터만 적용. API 경로·traffic_kind로 request_id=NULL인 호출을 배제하지 않음. API 요청/AI 호출 수·실패 수와 토큰/품질을 분리하고 A01의 R16 AP 비교(2×2×2=8 reply 실제 호출 목표) 및 M6/M7 OPS01~03 개선 전후(6회 실제 호출 목표)도 분리함.
+- 요약은 A01의 명시적 실행으로만 요청하고 정제 로그와 근거 ID를 대조; OPS04 빈 결과는 insufficient_data, 요약 행 및 공급자 호출 없음. Supabase가 원본이며 DB commit 후 Redis 알림; Redis 장애 시 DB 직접 조회. 저장 실패는 안전 처리와 분리하고 미적재 표시.

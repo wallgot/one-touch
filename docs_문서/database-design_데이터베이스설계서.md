@@ -1,6 +1,6 @@
 # 데이터베이스 설계서 v1.1 — Supabase PostgreSQL (M4)
 
-> **v2.14 기준(2026-12-31)**: PC 실내·정차 환경의 음성 중심 웹앱. 카메라 관찰과 대화는 독립·병행하며 위험 안내 우선. MVP 17건·기술 및 버전·M0~M9·담당·1/4~5 개발 및 1/6 발표 유지. 실제 연동·제품 QA·공동환경 배포는 별도.
+> **v2.15 기준(2026-12-31)**: MVP 17건, 확정 기술스택·버전, 역할분담 1안, M0~M9, DEL01~04 및 1/4~5 개발·1/6 발표 일정 유지. PC 웹앱의 카메라 감지는 눈 개폐·눈 감김 지속시간만 대상으로 하며 대화·안전 안내 중에도 관찰을 유지함. 실제 설치·제품 동작 검증 및 공동환경 배포는 별도.
 
 > **v2.5 (2026-12-30)** — DEL03 DB 설계서 작성·완료: 저장소·통합 담당. 감지·팀장·프런트·QA 담당 검토, 팀장 최종 승인. 12/31 ERD/DDL 계약, 1/4 적용·적재, 1/5 종료 전 실제 Supabase 검증 및 최종 정리. [확정 책임 및 수용 기준](course-milestones_필수평가과제추적.md).
 
@@ -31,7 +31,7 @@ erDiagram
 | 테이블(후보) | PK · FK | 물리 필드 및 타입 (필수 외 nullable) | 제약/인덱스 |
 | --- | --- | --- | --- |
 | sessions | session_id UUID PK | user_ref UUID NULL, started_at timestamptz, ended_at timestamptz NULL, source text | source enum real/synthetic, ended>=started |
-| events | event_id UUID PK, session_id FK | observed_at timestamptz, origin text, state text, quality text NULL, signal numeric NULL, source text | idx session/time; origin camera/user_report; camera는 quality 필수, user_report는 quality/signal NULL; unavailable 별도 |
+| events | event_id UUID PK, session_id FK | observed_at timestamptz, origin text, state text, quality text NULL, signal numeric NULL, source text | idx session/time; origin camera/user_report; camera는 quality 필수, 유효 관찰 signal=눈 감김 지속시간(ms), unavailable signal=NULL; user_report quality/signal=NULL |
 | interventions | intervention_id UUID PK, event_id FK | issued_at timestamptz, level smallint, policy_version text, status text | idx event/time; level>=0 |
 | api_endpoints | endpoint_id bigint PK | route_template text, method text | UNIQUE(route_template,method) |
 | api_requests | request_id UUID PK, endpoint_id FK, session_id FK NULL | started_at timestamptz, status_code smallint, elapsed_ms numeric NULL, traffic_kind text, source text, error_code text NULL, user_ref UUID NULL(세션 없는 요청만) | 100..599; elapsed>=0; idx(started_at,endpoint_id), traffic/source. session 연결 시 user_ref는 sessions에서 조회 |
@@ -68,11 +68,19 @@ M2 원본 안전 필드 보존, 필수 request_id/time/method/endpoint/status �
 Supabase가 원본; Redis Streams는 DB 적재 이후 알림용, 재시작/유실 시 DB 재조회. LLM 목적 driver/ops_summary/tts, 실제 모델 및 token usage NULL/0 구분. 계약·DDL 적용·권한·합성 CRUD는 미검증.
 
 
-### v2.14 데이터 관리 기준
-기록은 임의 발급 세션 ID 기준. 얼굴·음성 원본, API 원본 본문·인증 헤더·키·IP 저장 금지. 개인정보 없는 검증 사례 사용, AI 응답 텍스트는 전화번호·이메일 패턴 마스킹 후 저장하며 개인정보가 확인되면 응답 텍스트를 제외하고 호출 정보만 기록. 완전한 익명화나 비식별화 구현을 뜻하지 않음.
+### v2.15 데이터 관리 기준
+기록은 임의 발급 세션 ID 기준. 얼굴·음성 원본, STT 전문, API 원본 본문·인증 헤더·키·IP 저장 금지. 개인정보 없는 검증 사례 사용, AI 응답 텍스트는 전화번호·이메일 패턴 마스킹 후 저장하며 개인정보가 확인되면 응답 텍스트를 제외하고 호출 정보만 기록. 완전한 익명화나 비식별화 구현을 뜻하지 않음.
 
 ## v2.14 적재 및 필터 계약
 - origin=camera이면 state=observing/drowsy/unavailable. origin=user_report이면 state=reported_drowsy, quality 및 signal NULL. 직접 호소를 F06 카메라 판단으로 집계하지 않음. source=real/synthetic, traffic_kind=service/test/health/admin과 별개.
 - 상태·최근 프레임·turn 세대·경고 latch는 로컬 메모리, 지속 프레임/폴링 응답은 DB에 적재하지 않음. 상태 전환·안전 사건·API 메타데이터·실제 AI 호출만 기록. 세션→이벤트→개입, endpoint/세션→요청→호출→요약·근거 순. 요청 응답 상태 202는 실제 값 그대로 기록; 이후 호출 상태는 별도. 중복 ID 재적재는 멱등, FK 미충족은 대기/제한 큐, 수집 누락 별도 표시.
 - stage(stt/reply/ops_summary/tts), purpose(기존 driver/ops_summary/tts)로 구분. STT/reply는 driver, R16은 reply만. 실제 호출마다 별도 attempt, 모델·토큰 미제공 NULL. 합성 실행 범위는 TEST_RUN_ID=전용 synthetic session_id, 관련 요청/호출에도 동일 세션 참조; 실제 원본을 오염시키지 않고 해당 세션만 정리. 합성 입력의 실제 모델 호출은 stage·source로 구분하고 실제 토큰은 그대로 기록.
 - OPS04 빈 데이터는 DB 요약 행 없음·공급자 호출 없음, summary_id NULL 응답. Redis 장애는 Supabase 원본 조회 및 갱신 상태 표시. 서버만 DB 접근; RLS/grant와 테스트 권한은 실연동 검증 전.
+
+### 데이터·운영 집계 기준 (v2.15)
+- origin=camera: state=observing/drowsy/unavailable. events.signal은 유효 관찰의 눈 감김 지속시간(ms) 한 값만 기록; EAR은 내부 측정값. 감지 불가이면 signal=NULL. origin=user_report: state=reported_drowsy, quality/signal=NULL. 영상·음성 원본 및 STT 전문은 영속 저장하지 않음.
+- source=real/synthetic(입력 맥락), traffic_kind=service/test/health/admin(HTTP 요청), origin(안전 사건 원인)을 서로 대체하지 않음. 합성 검증 입력이 실제 공급자 호출을 만들면 실제 attempt 및 공급자 반환 토큰을 기록하고 source=synthetic으로 분류.
+- API 미들웨어는 모든 HTTP 요청의 안전한 메타데이터만 기록. HTTP 202는 요청 접수 상태이며 AI 성공/실패 또는 재생 성공이 아님. 실제 공급자 호출 시도별 attempt_id 및 stage(stt/reply/ops_summary/tts), purpose(driver/ops_summary/tts), 상태·요청/실제 모델·반환 usage를 저장; 실패/차단/재시도도 실제 호출이면 기록. request_id가 없는 서버 내부 안전 호출도 조회하며, 발생하지 않은 공급자 호출이나 고정 안내는 가짜 attempt를 만들지 않음.
+- 토큰은 공급자 반환 input/output/total을 각각 기록하여 NULL과 실제 0을 구분; 누락 및 관측 건수 표시. 응답·요약 텍스트는 전화번호·이메일 패턴 마스킹, 확인된 개인정보가 있으면 텍스트 제외; STT 전문·원본 요청/응답 본문 저장 금지. 실제 합성·재생 결과 구분.
+- A01 API 통계는 기간·경로·source·traffic_kind(기본 real/service); A01 AI 지표 및 A02는 기간·source·stage·purpose·model·AP/PV/status 등 해당 지표 필터만 적용. API 경로·traffic_kind로 request_id=NULL인 호출을 배제하지 않음. API 요청/AI 호출 수·실패 수와 토큰/품질을 분리하고 A01의 R16 AP 비교(2×2×2=8 reply 실제 호출 목표) 및 M6/M7 OPS01~03 개선 전후(6회 실제 호출 목표)도 분리함.
+- 요약은 A01의 명시적 실행으로만 요청하고 정제 로그와 근거 ID를 대조; OPS04 빈 결과는 insufficient_data, 요약 행 및 공급자 호출 없음. Supabase가 원본이며 DB commit 후 Redis 알림; Redis 장애 시 DB 직접 조회. 저장 실패는 안전 처리와 분리하고 미적재 표시.

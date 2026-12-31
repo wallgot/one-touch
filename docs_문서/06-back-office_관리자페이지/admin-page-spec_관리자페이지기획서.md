@@ -1,6 +1,6 @@
 # S6 깨미업 (KkaeMe UP) 관리자페이지 기획서 v0.7 (Back Office)
 
-> **v2.14 기준(2026-12-31)**: PC 실내·정차 환경의 음성 중심 웹앱. 카메라 관찰과 대화는 독립·병행하며 위험 안내 우선. MVP 17건·기술 및 버전·M0~M9·담당·1/4~5 개발 및 1/6 발표 유지. 실제 연동·제품 QA·공동환경 배포는 별도.
+> **v2.15 기준(2026-12-31)**: MVP 17건, 확정 기술스택·버전, 역할분담 1안, M0~M9, DEL01~04 및 1/4~5 개발·1/6 발표 일정 유지. PC 웹앱의 카메라 감지는 눈 개폐·눈 감김 지속시간만 대상으로 하며 대화·안전 안내 중에도 관찰을 유지함. 실제 설치·제품 동작 검증 및 공동환경 배포는 별도.
 
 > **v2.5 (2026-12-30)** — DEL02 화면 설계 및 DEL04 운영 대시보드 실제 구현 결과물 작성·완료: 프런트·QA 담당. 저장소·통합·팀장·감지 담당의 API·AI·통계 검토 후 팀장 최종 승인. 1/5 종료 전 구현·QA·증거 동결. [확정 책임 및 수용 기준](../course-milestones_필수평가과제추적.md).
 
@@ -36,8 +36,8 @@
 
 | 화면 ID | 메뉴·운영 흐름 | 표시·필터 | 조작/예외 | 요구사항 |
 |---|---|---|---|---|
-| A01 | 운영 대시보드 | 기간별 실제 호출 수, 성공·오류/차단, 입력/출력/전체 토큰 합계와 관측/미제공 건수, 모델·AP/PV·시나리오별 평가 평균·표본·안전 통과율, 회차/시간 추이 | 기간·모델·AP/PV 필터 → A02. 빈 데이터, 누락·오류·권한 거부 구분 | R15,R16,R17 |
-| A02 | AI 응답 및 호출 이력 | 요청/세션/이벤트 ID, 시각, 개시 경로, 위험 상태, 시나리오·회차, AP/PV, 요청/실제 모델, 개인정보 마스킹 후 응답 텍스트, 사용량, 상태·오류·지연, 평가 근거 | 필터 후 선택 상세. 실제/대체/모의 구분, 미제공은 NULL/미제공 | R14~R17 |
+| A01 | 운영 대시보드 | 기간별 실제 호출 수, 성공·오류/차단, 입력/출력/전체 토큰 합계와 관측/미제공 건수, 모델·AP/PV·시나리오별 평가 평균·표본·안전 통과율, 회차/시간 추이 | AI 기간·source·stage·purpose·model·AP/PV 필터 → A02. 빈 데이터, 누락·오류·권한 거부 구분 | R15,R16,R17 |
+| A02 | AI 응답 및 호출 이력 | 요청/세션/이벤트 ID, 시각, 개시 경로, 위험 상태, 시나리오·회차, AP/PV, 요청/실제 모델, 개인정보 마스킹 후 응답 텍스트, 사용량, 상태·오류·지연, 평가 근거 | 필터 후 선택 상세. 실제 호출·고정 안내·합성 검증 입력 구분, 미제공은 NULL/미제공 | R14~R17 |
 | A03 | 운영 및 데이터 관리 정책(기획만) | 접근 제한, 보존/삭제, 로그 보호, 데이터 최소화 | 정책 기획·확인, 설정 UI/전체 시스템 구현 별도 검토 | R11 |
 
 [IA](../03-wireframe_와이어프레임/ia_정보구조도.md) · [와이어프레임 A01~A03](../03-wireframe_와이어프레임/wireframe_화면설계도.md).
@@ -48,10 +48,10 @@
 |---|---|---|
 | 시도별 로그·응답 | 실제 API 응답과 상태, 프롬프트/모델 메타데이터, 개인정보 마스킹 후 텍스트. 재시도 별개·중복 제거 | 재시작 후 누적 조회, 테스트 종료 후 필요 없는 데이터 삭제. 원본 데이터 미공개 |
 | 토큰 | 공급자 usageMetadata 입력/출력/전체 등; 미제공 구별·합계 중복 금지 | 관측 합계·누락 건수 유지 |
-| 평가 | AP/PV·SC·회차별 호출 ID 연결, 1~5 점수 및 안전 PASS/FAIL·근거 | 합성 입력, 평가지·실제 호출 분리 없이 연결(모의/실측 표시). |
+| 평가 | AP/PV·SC·회차별 호출 ID 연결, 1~5 점수 및 안전 PASS/FAIL·근거 | 합성 검증 입력과 실제 공급자 호출 여부를 별도로 기록하고 평가지를 호출 ID에 연결. |
 | 원본 영상/음성·개인정보·키 | 기본 수집/저장/공개 금지 | 안전한 장치 처리; 실제 이용자 수집은 후속 별도 검토 |
 
-FastAPI 조회 API(후보): GET /admin/llm/calls, /admin/llm/usage, /admin/llm/evaluations. Streamlit 목록·필터·KPI·간단 추이·상세. Supabase(PostgreSQL) 확정, 스키마·접근/권한 구현 12/31 검토; FastAPI 읽기 경로 및 별도 권한 검증된 POST 요약만 사용. [공동 DB 준비](../supabase-setup_Supabase공동DB준비.md). [상세 데이터 명세](../llm-observability_프롬프트응답및사용량관리.md).
+FastAPI 조회 API(설계 계약): GET /admin/llm/calls, /admin/llm/usage, /admin/llm/evaluations. Streamlit 목록·필터·KPI·간단 추이·상세. Supabase(PostgreSQL) 확정, 스키마·접근/권한 구현 12/31 검토; FastAPI 읽기 경로 및 별도 권한 검증된 POST 요약만 사용. [공동 DB 준비](../supabase-setup_Supabase공동DB준비.md). [상세 데이터 명세](../llm-observability_프롬프트응답및사용량관리.md).
 
 ## 5. 기능 수용 기준
 
@@ -83,12 +83,20 @@ FastAPI 조회 API(후보): GET /admin/llm/calls, /admin/llm/usage, /admin/llm/e
 [API](../api-design_API설계서.md) · [DB](../database-design_데이터베이스설계서.md) · [품질](../log-summary-quality_로그요약품질검증.md). 실제 대시보드 구현 및 검증 1/4~5, Redis Streams/st.fragment 선정 승인, 실제 연동 미검증.
 
 
-### v2.14 데이터 관리 기준
-기록은 임의 발급 세션 ID 기준. 얼굴·음성 원본, API 원본 본문·인증 헤더·키·IP 저장 금지. 개인정보 없는 검증 사례 사용, AI 응답 텍스트는 전화번호·이메일 패턴 마스킹 후 저장하며 개인정보가 확인되면 응답 텍스트를 제외하고 호출 정보만 기록. 완전한 익명화나 비식별화 구현을 뜻하지 않음.
+### v2.15 데이터 관리 기준
+기록은 임의 발급 세션 ID 기준. 얼굴·음성 원본, STT 전문, API 원본 본문·인증 헤더·키·IP 저장 금지. 개인정보 없는 검증 사례 사용, AI 응답 텍스트는 전화번호·이메일 패턴 마스킹 후 저장하며 개인정보가 확인되면 응답 텍스트를 제외하고 호출 정보만 기록. 완전한 익명화나 비식별화 구현을 뜻하지 않음.
 
 
 ### 검증 횟수(설계 목표)
 R16: AI 페르소나(AP) 2종 × 동일 검증 시나리오(SC) 2종 × 2회 반복(실제 호출 8회 목표). M6/M7: OPS01~03, 개선 전후 각각 1회(실제 호출 6회 목표); OPS04 빈 데이터는 공급자 호출 없이 예외 처리.
 
-## v2.14 운영 화면 기준
-A01/A02는 stage별 실제 AI 호출과 토큰, source·traffic_kind 필터, 누락 및 실패 상태 표시. R16은 reply만, 안전 이벤트의 origin과 실측/합성 구분. GET state 폴링은 health로 분리. 기본 service+real, Redis 장애 시 DB 조회와 갱신 상태 표시. OPS04 빈 기간은 호출 없이 insufficient_data, 요약 미생성. 실제 로그 및 접근권한 QA는 1/4~5.
+## v2.15 운영 화면 기준
+A01/A02는 stage별 실제 AI 호출과 토큰, API 통계의 source·traffic_kind 필터, AI 호출의 source·stage·purpose 필터, 누락 및 실패 상태 표시. R16은 reply만, 안전 이벤트의 origin과 실제/합성 입력 구분. GET state 폴링은 health로 분리. 기본 service+real, Redis 장애 시 DB 조회와 갱신 상태 표시. OPS04 빈 기간은 호출 없이 insufficient_data, 요약 미생성. 실제 로그 및 접근권한 QA는 1/4~5.
+
+### 데이터·운영 집계 기준 (v2.15)
+- origin=camera: state=observing/drowsy/unavailable. events.signal은 유효 관찰의 눈 감김 지속시간(ms) 한 값만 기록; EAR은 내부 측정값. 감지 불가이면 signal=NULL. origin=user_report: state=reported_drowsy, quality/signal=NULL. 영상·음성 원본 및 STT 전문은 영속 저장하지 않음.
+- source=real/synthetic(입력 맥락), traffic_kind=service/test/health/admin(HTTP 요청), origin(안전 사건 원인)을 서로 대체하지 않음. 합성 검증 입력이 실제 공급자 호출을 만들면 실제 attempt 및 공급자 반환 토큰을 기록하고 source=synthetic으로 분류.
+- API 미들웨어는 모든 HTTP 요청의 안전한 메타데이터만 기록. HTTP 202는 요청 접수 상태이며 AI 성공/실패 또는 재생 성공이 아님. 실제 공급자 호출 시도별 attempt_id 및 stage(stt/reply/ops_summary/tts), purpose(driver/ops_summary/tts), 상태·요청/실제 모델·반환 usage를 저장; 실패/차단/재시도도 실제 호출이면 기록. request_id가 없는 서버 내부 안전 호출도 조회하며, 발생하지 않은 공급자 호출이나 고정 안내는 가짜 attempt를 만들지 않음.
+- 토큰은 공급자 반환 input/output/total을 각각 기록하여 NULL과 실제 0을 구분; 누락 및 관측 건수 표시. 응답·요약 텍스트는 전화번호·이메일 패턴 마스킹, 확인된 개인정보가 있으면 텍스트 제외; STT 전문·원본 요청/응답 본문 저장 금지. 실제 합성·재생 결과 구분.
+- A01 API 통계는 기간·경로·source·traffic_kind(기본 real/service); A01 AI 지표 및 A02는 기간·source·stage·purpose·model·AP/PV/status 등 해당 지표 필터만 적용. API 경로·traffic_kind로 request_id=NULL인 호출을 배제하지 않음. API 요청/AI 호출 수·실패 수와 토큰/품질을 분리하고 A01의 R16 AP 비교(2×2×2=8 reply 실제 호출 목표) 및 M6/M7 OPS01~03 개선 전후(6회 실제 호출 목표)도 분리함.
+- 요약은 A01의 명시적 실행으로만 요청하고 정제 로그와 근거 ID를 대조; OPS04 빈 결과는 insufficient_data, 요약 행 및 공급자 호출 없음. Supabase가 원본이며 DB commit 후 Redis 알림; Redis 장애 시 DB 직접 조회. 저장 실패는 안전 처리와 분리하고 미적재 표시.
