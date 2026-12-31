@@ -1,6 +1,6 @@
-# 데이터베이스 설계서 v1.0 — Supabase PostgreSQL (M4)
+# 데이터베이스 설계서 v1.1 — Supabase PostgreSQL (M4)
 
-> **v2.12 기준(2026-12-31)**: 실내·안전 정차 PC 웹앱, 시작 버튼 후 버튼식 음성 입력(STT/TTS), 문자 입력 대체 없음. STT 실패 시 음성 재질문, 반복 실패 시 대화 보류. 직접 졸음 호소 시 안전 안내 우선(F17/F19/F21/F16), 관찰 기반 F06과 구분. F18 호출어(Wake Word), 주행 중 최소 표시, 모바일 백그라운드·앱 전환 복귀는 후속 개발. MVP 17건·기술스택·M0~M9·역할·WBS 유지.
+> **v2.14 기준(2026-12-31)**: PC 실내·정차 환경의 음성 중심 웹앱. 카메라 관찰과 대화는 독립·병행하며 위험 안내 우선. MVP 17건·기술 및 버전·M0~M9·담당·1/4~5 개발 및 1/6 발표 유지. 실제 연동·제품 QA·공동환경 배포는 별도.
 
 > **v2.5 (2026-12-30)** — DEL03 DB 설계서 작성·완료: 저장소·통합 담당. 감지·팀장·프런트·QA 담당 검토, 팀장 최종 승인. 12/31 ERD/DDL 계약, 1/4 적용·적재, 1/5 종료 전 실제 Supabase 검증 및 최종 정리. [확정 책임 및 수용 기준](course-milestones_필수평가과제추적.md).
 
@@ -31,13 +31,13 @@ erDiagram
 | 테이블(후보) | PK · FK | 물리 필드 및 타입 (필수 외 nullable) | 제약/인덱스 |
 | --- | --- | --- | --- |
 | sessions | session_id UUID PK | user_ref UUID NULL, started_at timestamptz, ended_at timestamptz NULL, source text | source enum real/synthetic, ended>=started |
-| events | event_id UUID PK, session_id FK | observed_at timestamptz, state text, quality text, signal numeric NULL, source text | idx session/time; UNKNOWN distinct |
+| events | event_id UUID PK, session_id FK | observed_at timestamptz, origin text, state text, quality text NULL, signal numeric NULL, source text | idx session/time; origin camera/user_report; camera는 quality 필수, user_report는 quality/signal NULL; unavailable 별도 |
 | interventions | intervention_id UUID PK, event_id FK | issued_at timestamptz, level smallint, policy_version text, status text | idx event/time; level>=0 |
 | api_endpoints | endpoint_id bigint PK | route_template text, method text | UNIQUE(route_template,method) |
 | api_requests | request_id UUID PK, endpoint_id FK, session_id FK NULL | started_at timestamptz, status_code smallint, elapsed_ms numeric NULL, traffic_kind text, source text, error_code text NULL, user_ref UUID NULL(세션 없는 요청만) | 100..599; elapsed>=0; idx(started_at,endpoint_id), traffic/source. session 연결 시 user_ref는 sessions에서 조회 |
 | prompt_versions | prompt_version_id UUID PK | purpose text, persona_id text NULL, version text, checksum text | unique(purpose,persona_id,version)에서 NULL 처리 합의; ops용 AP 없음 |
-| llm_attempts | attempt_id UUID PK, request_id FK NULL, session_id FK NULL, event_id FK NULL, prompt_version_id FK | scenario_id text NULL, requested_model text, actual_model text NULL, trigger text, started_at timestamptz, latency_ms numeric NULL, status text, redacted_response text NULL, error_code text NULL, input_tokens/output_tokens/total_tokens integer NULL, source text | 각 토큰>=0, attempt 마다 기록; event가 있으면 session_id는 이벤트에서 도출 또는 무결성 제약 |
-| ops_summaries | summary_id UUID PK, attempt_id FK UNIQUE | from_ts/to_ts timestamptz, filter_json jsonb, result_json jsonb, status text | from<to; claim/ID 검증 후 저장; 개인정보 없음 |
+| llm_attempts | attempt_id UUID PK, request_id FK NULL, session_id FK NULL, event_id FK NULL, prompt_version_id FK | stage text, scenario_id text NULL, requested_model text, actual_model text NULL, trigger text, started_at timestamptz, latency_ms numeric NULL, status text, redacted_response text NULL, error_code text NULL, input_tokens/output_tokens/total_tokens integer NULL, source text | 각 토큰>=0, attempt 마다 기록; event가 있으면 session_id는 이벤트에서 도출 또는 무결성 제약 |
+| ops_summaries | summary_id UUID PK, attempt_id FK NOT NULL UNIQUE | from_ts/to_ts timestamptz, filter_json jsonb, result_json jsonb, status text | from<to; claim/ID 검증 후 저장; 개인정보 없음 |
 | summary_evidence | summary_id FK + request_id FK 복합 PK | claim_ref text(복수 claim은 result_json의 연결값) | 요약→요청 참조만, 원문 재복제 안 함 |
 | eval_cases | case_id text PK | purpose text, version text, fixture_ref text, expected_json jsonb, rubric_version text | 고정 fixture/정답 버전 불변; 다른 버전은 다른 case ID |
 | evaluations | evaluation_id UUID PK, case_id FK, attempt_id FK | experiment_id UUID NULL, phase text NULL, score numeric, safety_pass boolean NULL, evaluator_ref text, evidence_note text, evaluated_at timestamptz | UNIQUE(case,attempt,evaluator); before/after 운영 평가 분리 |
@@ -68,5 +68,11 @@ M2 원본 안전 필드 보존, 필수 request_id/time/method/endpoint/status �
 Supabase가 원본; Redis Streams는 DB 적재 이후 알림용, 재시작/유실 시 DB 재조회. LLM 목적 driver/ops_summary/tts, 실제 모델 및 token usage NULL/0 구분. 계약·DDL 적용·권한·합성 CRUD는 미검증.
 
 
-### v2.12 데이터 관리 기준
+### v2.14 데이터 관리 기준
 기록은 임의 발급 세션 ID 기준. 얼굴·음성 원본, API 원본 본문·인증 헤더·키·IP 저장 금지. 개인정보 없는 검증 사례 사용, AI 응답 텍스트는 전화번호·이메일 패턴 마스킹 후 저장하며 개인정보가 확인되면 응답 텍스트를 제외하고 호출 정보만 기록. 완전한 익명화나 비식별화 구현을 뜻하지 않음.
+
+## v2.14 적재 및 필터 계약
+- origin=camera이면 state=observing/drowsy/unavailable. origin=user_report이면 state=reported_drowsy, quality 및 signal NULL. 직접 호소를 F06 카메라 판단으로 집계하지 않음. source=real/synthetic, traffic_kind=service/test/health/admin과 별개.
+- 상태·최근 프레임·turn 세대·경고 latch는 로컬 메모리, 지속 프레임/폴링 응답은 DB에 적재하지 않음. 상태 전환·안전 사건·API 메타데이터·실제 AI 호출만 기록. 세션→이벤트→개입, endpoint/세션→요청→호출→요약·근거 순. 요청 응답 상태 202는 실제 값 그대로 기록; 이후 호출 상태는 별도. 중복 ID 재적재는 멱등, FK 미충족은 대기/제한 큐, 수집 누락 별도 표시.
+- stage(stt/reply/ops_summary/tts), purpose(기존 driver/ops_summary/tts)로 구분. STT/reply는 driver, R16은 reply만. 실제 호출마다 별도 attempt, 모델·토큰 미제공 NULL. 합성 실행 범위는 TEST_RUN_ID=전용 synthetic session_id, 관련 요청/호출에도 동일 세션 참조; 실제 원본을 오염시키지 않고 해당 세션만 정리. 합성 입력의 실제 모델 호출은 stage·source로 구분하고 실제 토큰은 그대로 기록.
+- OPS04 빈 데이터는 DB 요약 행 없음·공급자 호출 없음, summary_id NULL 응답. Redis 장애는 Supabase 원본 조회 및 갱신 상태 표시. 서버만 DB 접근; RLS/grant와 테스트 권한은 실연동 검증 전.

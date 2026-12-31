@@ -1,6 +1,6 @@
 # LLM 프롬프트 응답 및 사용량 관리 명세 v1.3
 
-> **v2.12 기준(2026-12-31)**: 실내·안전 정차 PC 웹앱, 시작 버튼 후 버튼식 음성 입력(STT/TTS), 문자 입력 대체 없음. STT 실패 시 음성 재질문, 반복 실패 시 대화 보류. 직접 졸음 호소 시 안전 안내 우선(F17/F19/F21/F16), 관찰 기반 F06과 구분. F18 호출어(Wake Word), 주행 중 최소 표시, 모바일 백그라운드·앱 전환 복귀는 후속 개발. MVP 17건·기술스택·M0~M9·역할·WBS 유지.
+> **v2.14 기준(2026-12-31)**: PC 실내·정차 환경의 음성 중심 웹앱. 카메라 관찰과 대화는 독립·병행하며 위험 안내 우선. MVP 17건·기술 및 버전·M0~M9·담당·1/4~5 개발 및 1/6 발표 유지. 실제 연동·제품 QA·공동환경 배포는 별도.
 
 > **PL-14 (2026-12-29):** **MVP 총 17건 = 사용자 서비스 F번호 13건 + 운영·AI 품질관리 R14~R17 4건.** 모두 P0 필수 구현·QA. 원본 의견 46건(F01~F45+추가 의견 1건)은 역사적 모집단으로 그대로 유지하며, 6개 공통 요구사항과 M0~M9 필수 교육 평가 과제는 MVP 17건에 중복 합산하지 않는다. R14~R17 담당·협조 및 기존 일정의 변경은 없다.
 
@@ -45,11 +45,11 @@ flowchart LR
 | 대상 | 필드(최소) | 규칙 |
 |---|---|---|
 | 호출 식별 | attempt_id, session_id, event_id(해당 시), provider_response_id(제공 시), timestamp_utc, trigger(user/event/test), risk_state | 실제 API 시도별 ID 유일; 재시도는 새 ID, 동일 ID 재수신 중복 제거 |
-| 프롬프트·실험 | user_persona_id(P01/P02 또는 해당 없음), ai_persona_id(AP), prompt_version(PV), scenario_id, test_run_id | 테스트와 일반 호출 구분, 버전별 개인정보 없는 프롬프트 템플릿은 별도 버전 관리. 동일 입력 비교 |
+| 프롬프트·실험 | user_persona_id(P01/P02 또는 해당 없음), ai_persona_id(AP), prompt_version(PV), scenario_id, TEST_RUN_ID(전용 synthetic session_id) | 테스트와 일반 호출 구분, 버전별 개인정보 없는 프롬프트 템플릿은 별도 버전 관리. 동일 입력 비교 |
 | 수신 결과 | requested_model, actual_model_version(공급자 modelVersion 제공 시), response_text(마스킹), status(success/error/blocked), latency_ms, error_class | 생성 텍스트와 표시·정책 차단/대체 메시지 구분. 실패 또는 미제공 필드는 NULL. 응답 텍스트 원문에 개인정보가 있으면 마스킹 |
 | 토큰 | promptTokenCount, candidatesTokenCount, totalTokenCount; 제공 시 cachedContentTokenCount, thoughtsTokenCount, toolUsePromptTokenCount | 공급자가 반환한 usageMetadata 그대로 매핑; 미제공 NULL, 실제 0과 구분. 추정치를 실측처럼 저장하지 않음 |
 | 평가 | attempt_id, rubric_version, evaluator_id(역할/임의 발급 ID), response_level_1_5, tone_fit_1_5, concise_pass, safety_pass, reason, evaluated_at | 평가 근거 및 원본 호출 연결, 평가가 없는 호출은 미평가로 표시 |
-| 대체 | attempt_id(관련 시), fallback_reason, 표시 텍스트(마스킹), source=fallback/mock | 호출·응답 실패와 연계, 실제 생성/토큰 집계 및 실측 비교 제외. 모의 입력에서 실제 API를 호출했다면 실제 호출로 집계하고 테스트로 식별 |
+| 대체 | attempt_id(관련 시), fallback_reason, 표시 텍스트(마스킹), fallback_reason(공급자 호출 기록과 분리) | 호출·응답 실패와 연계, 실제 생성/토큰 집계 및 실측 비교 제외. 모의 입력에서 실제 API를 호출했다면 실제 호출로 집계하고 테스트로 식별 |
 
 누적 집계: 선택 기간/모델/AP/PV별 실제 호출 시도 수, 성공·실패·차단, 각 토큰의 제공 건수/누락 건수 및 관측값 합계. totalTokenCount가 있는 호출만 전체 누계에 더하고 누락 건수 표시. 입력+출력 합으로 전체를 강제 계산하거나 캐시/추론 등을 중복 합산하지 않는다. 비용은 사용량과 구분하며 가격 추정은 이번 필수 범위 외. 조회 시 사용자 환경에 맞게 KST 표기 가능.
 저장 오류 시 안전 알림·대화 결과 처리를 차단하지 않고 오류를 표시, 기록 누락을 QA 결함으로 남긴다. 로그가 없는 호출이나 오류를 0/성공으로 꾸며내지 않는다.
@@ -126,7 +126,7 @@ API 키·원본 얼굴/음성·개인 이름/전번·전체 불필요 대화·�
 
 | 시점 | 요구사항 | 산출물 |
 |---|---|---|
-| 12/30 제출 | R14~R17 | 기획서, IA, 와이어프레임, 관리자 초안 반영 |
+| 12/31 제출 목표 | R14~R17 | 기획서, IA, 와이어프레임, 관리자 초안 반영 |
 | 12/31 | R14~R17 설계·후보 접근/usage 검증·평가 계획 | 계약/스키마 후보, 테스트 케이스·합성 시나리오, 4인 인수 (제품 구현 X) |
 | 1/4 | R14,R15,R16 입력·R17 조회 중간 통합 | 실제 호출 로그/누계 코드 및 단위·통합 기록, 관리자 조회 초안 |
 | 1/5 오전 초반 | R17 최종 통합 및 기능 동결 | 통합본·조회 화면 |
@@ -145,9 +145,12 @@ R14/R15 attempt에 purpose=driver/ops_summary/tts, 사용자 AP/PV는 사용자�
 버튼식 음성 입력(STT)·텍스트 처리 Gemini 3.5 Flash-Lite, TTS gemini-3.8-flash-lite-tts v1beta 별도. driver/ops_summary/tts 목적과 실제 모델·반환 usage를 분리; TTS 실패/기본 경고를 생성 응답 성공으로 집계 금지. 실제 모델 접근 및 응답은 미검증.
 
 
-### v2.12 데이터 관리 기준
+### v2.14 데이터 관리 기준
 기록은 임의 발급 세션 ID 기준. 얼굴·음성 원본, API 원본 본문·인증 헤더·키·IP 저장 금지. 개인정보 없는 검증 사례 사용, AI 응답 텍스트는 전화번호·이메일 패턴 마스킹 후 저장하며 개인정보가 확인되면 응답 텍스트를 제외하고 호출 정보만 기록. 완전한 익명화나 비식별화 구현을 뜻하지 않음.
 
 
 ### 검증 횟수(설계 목표)
 R16: AI 페르소나(AP) 2종 × 동일 검증 시나리오(SC) 2종 × 2회 반복(실제 호출 8회 목표). M6/M7: OPS01~03, 개선 전후 각각 1회(실제 호출 6회 목표); OPS04 빈 데이터는 공급자 호출 없이 예외 처리.
+
+## v2.14 호출 구분
+실제 STT·일반/안전 대화 생성·TTS는 개별 attempt_id와 stage(stt/reply/ops_summary/tts). STT/reply는 purpose=driver, R16 비교는 stage=reply만; OPS04 빈 데이터는 호출 없이 상태 응답. 응답/토큰 미제공 NULL. 일반 응답이 안전 이벤트/종료 뒤 도착하면 재생하지 않고 실제 호출 기록의 완료/취소 상태는 사실대로 저장. 합성 입력의 실제 모델 호출도 실제 사용량을 기록하되 source 및 테스트 세션 필터로 구분.

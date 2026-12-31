@@ -29,7 +29,7 @@ flowchart LR
 | 1. 소유자·프로젝트 | 팀장+전담자: Dashboard에서 팀 개발 프로젝트 신설 및 분리 확인; 비밀번호/요금/지역 확인, 전원 개별 계정 | 프로젝트 식별명(비밀값 제외), 소유/관리/조회 책임, 비용 한도 |
 | 2. 접근·권한 | 전담자: 필요한 사람만 최소 권한, 개발/시연 접근 경로 합의. 공개 데이터 조회/쓰기 차단, RLS와 grant 확인 | 권한표 및 익명 조회/쓰기 차단 시험 계획; 실제 설정 증거 |
 | 3. 기준환경 | 전담자: 깨끗한 Windows/Python 3.12 후보 venv에서 기존 requirements와 supabase SDK 후보 호환성 검증, pip check, 버전 고정 후보; 실패 시 직접 PostgreSQL 드라이버 등 동일 Supabase 대안 검토 | 정확한 버전 목록, 기존 두 서버+단위검사; 승인된 환경 변경 PR |
-| 4. 데이터 계약 | 전원: 최소 필드, 접근·RLS/grant, 합성 run_id, ID·NULL/0, 삭제 기준, SQL 적용 순서 합의 | 스키마/계약 버전, 합성 입력·예상 결과, 승인 |
+| 4. 데이터 계약 | 전원: 최소 필드, 접근·RLS/grant, 합성 TEST_RUN_ID(전용 synthetic session_id), ID·NULL/0, 삭제 기준, SQL 적용 순서 합의 | 스키마/계약 버전, 합성 입력·예상 결과, 승인 |
 | 5. DB 스모크 | 전담자와 프런트·QA: 승인 후 별도 개발 프로젝트의 고립된 합성 전용 시험 테이블에 삽입·조회·거부·정리 시험. 제품 테이블/모듈 구현은 1/4 이후 | 합성 결과 ID·날짜·PASS/FAIL/미실행(키/원본 제외) |
 | 6. 4인 인수 | 전원: 동일 SHA/환경, 두 로컬 서버 및 장치 확인, 승인된 공동 DB 연동 경로 확인. 비인가자는 전담자 백엔드 실행/승인된 모의 계약 및 통합 세션으로 검증 | 4/4 인수표, 실제 Supabase/모의 구분, 미통과 BLOCKED |
 | 7. 착수 조건 | 12/31 종료 전 전담자+팀장: 버전/계약/권한/시험 확인, 장애 해결·보류 명시. 1/4 본개발 전 확인 | D.2/D.3/D.10~12 체크리스트; 실패 시 임의 SQLite 전환 금지 |
@@ -65,12 +65,12 @@ TEST_RUN_ID=
 
 | 논리 엔터티 | 필수 연결 및 데이터 |
 |---|---|
-| SESSION / OBSERVATION_EVENT / INTERVENTION | 비식별 session/event ID; 시각·observable·상태·source(actual/mock)·경고 연결. R10 일반 사용자 이력 확장 금지 |
+| SESSION / OBSERVATION_EVENT / INTERVENTION | 비식별 session/event ID; 시각·observable·상태·source(real/synthetic)와 origin(camera/user_report)·경고 연결. R10 일반 사용자 이력 확장 금지 |
 | LLM_ATTEMPT | attempt_id unique, session/event ID(해당 시), trigger·source·AP/PV·SC/run, 요청/실제 모델, 비식별 응답, status·latency, 사용량(미제공 NULL vs 실제 0) |
 | PROMPT_VARIANT / EVALUATION | AP/PV 버전·시나리오·회차·실제 응답 ID, 평가 척도/근거·안전 결과 |
 | 조회 계약 A01/A02 | 관측 누계 및 미제공 건수, 호출 id·모델/AP/PV·기간 필터, 상세·빈 상태·접근거부 |
 
-PostgreSQL 제약 후보: attempt_id unique/PK, 외래키 및 nullable 사용량, 비음수 사용량, UTC timestamptz; 재시도는 새 ID, 동일 ID 재등록 멱등 처리. 실제 usage total을 누계하고 미제공을 0으로 바꾸지 않는다. run_id로 합성 데이터 분리. 원본 얼굴/음성·영상·실명·번호·키·DB 백업 저장/공개 금지. 보존·삭제 기간은 승인 필요.
+PostgreSQL 제약 후보: attempt_id unique/PK, 외래키 및 nullable 사용량, 비음수 사용량, UTC timestamptz; 재시도는 새 ID, 동일 ID 재등록 멱등 처리. 실제 usage total을 누계하고 미제공을 0으로 바꾸지 않는다. TEST_RUN_ID(전용 synthetic session_id)로 합성 데이터 분리. 원본 얼굴/음성·영상·실명·번호·키·DB 백업 저장/공개 금지. 보존·삭제 기간은 승인 필요.
 
 sql/에서 승인된 순번/날짜 SQL과 변경 이력, 비식별 샘플만 버전 관리. 전담자만 승인된 변경을 팀 개발 프로젝트에 적용하고 적용 버전/시험 기록을 남긴다. 기존 수업/운영 DB 변경, reset/전체 삭제, 개인 임의 DDL 금지. CLI 사용 시 공식 migration 경로 별도 합의.
 
@@ -84,7 +84,7 @@ sql/에서 승인된 순번/날짜 SQL과 변경 이력, 비식별 샘플만 버
 | 토큰·평가 | 실제 0·미제공 NULL, AP/PV/SC·출처 분리, 모의/실제 혼동 없음 |
 | 권한 및 조회 | RLS/grant·익명 읽기/쓰기 차단. FastAPI 접근 체크 실패는 거부, 비밀키의 RLS 우회에 의존하지 않음 |
 | DB 실패 | 저장 장애 별도 상태, 독립 F09/F11 기본 경고 작동, 거짓 누계/저장 성공 금지 |
-| 정리 | 시험 run_id 범위만 확인 후 삭제, 다른 팀 데이터 유지, 담당·시각 기록 |
+| 정리 | 시험 TEST_RUN_ID(전용 synthetic session_id) 범위만 확인 후 삭제, 다른 팀 데이터 유지, 담당·시각 기록 |
 
 실제 SDK 및 연결 미확인, 팀 인수 0/4. 기술 선택 확정과 제품 구현/QA는 구분한다.
 
@@ -100,3 +100,6 @@ sql/에서 승인된 순번/날짜 SQL과 변경 이력, 비식별 샘플만 버
 
 ## 교육 필수 M1~M4 공동설계 준비
 [API]( api-design_API설계서.md) · [DB](database-design_데이터베이스설계서.md). 12/31 팀 개발 DB의 ERD/DDL 후보·최소 접근, 합성 로그/정제/집계 계약 확인. uv/pandas/Redis는 가이드 제시, 정확한 버전·방식 검토; 코드/requirements/DDL은 본 단계 변경하지 않는다. 실제 제품 구현 1/4~5.
+
+## v2.14 데이터 적재 계약
+[DB 설계서](database-design_데이터베이스설계서.md) v1.1 기준. 카메라/직접 호소 origin 분리, stage별 실제 AI 호출, 세션·요청 부모 행 우선 등록, 실패 큐와 미적재 표시. TEST_RUN_ID는 전용 synthetic session_id로 매핑. 운영 기본 필터 service+real. 환경 배포/실제 DDL·RLS/권한 검증은 별도.
