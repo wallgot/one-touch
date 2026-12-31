@@ -127,29 +127,31 @@ py -3.12 -m venv .venv
 
 **작업 묶음/브랜치명 제안(미생성, 12/31 협의, 1/4 승인 후 개설):** 초보 협업·이틀 일정 때문에 4개 모듈 중심 분기, PR 제목/설명에는 모든 관련 F/R ID를 표시. 필요 시 별도 작은 수정 PR은 승인 후.
 
+브랜치 이름은 `접두어/작업-내용` 형식으로 작성한다. 작업명은 소문자 영문·숫자를 사용하고 단어는 하이픈(`-`)으로 연결한다. 이중 슬래시·공백·밑줄은 사용하지 않는다. `chore/`는 허용하지 않는다. 허용 접두어는 `feature/`(새 기능), `fix/`(오류 수정), `docs/`(문서 수정), `test/`(테스트 코드), `refactor/`(동작 유지·코드 구조 개선). [Git 브랜치 운영 가이드](git-workflow_Git협업안내.md)의 명명 및 PR 절차를 적용한다.
+
 | 역할 | 브랜치 예시 | 작업 소유 경계 / 검토 |
 |---|---|---|
-| 감지 | feature/F01-camera-detection | 감지 모듈·자체 시험 / 통합·프런트 |
-| 저장소·통합 | feature/R03-intervention-policy | FastAPI 공통 계약·개입, R14/R15 저장/집계, R17 읽기 API / 팀장·감지·프런트 |
-| 팀장 | feature/R04-ai-voice | 실제 LLM/음성 어댑터, R14/R15 수신, R16 비교 / 통합·프런트 |
-| 프런트·QA | feature/F09-streamlit-warnings | Streamlit 메인 UI·기본 경고, R17 UI, QA 기록 / 통합·팀장 |
+| 감지 | feature/camera-detection | 감지 모듈·자체 시험 / 통합·프런트 |
+| 저장소·통합 | feature/intervention-policy | FastAPI 공통 계약·개입, R14/R15 저장/집계, R17 읽기 API / 팀장·감지·프런트 |
+| 팀장 | feature/ai-voice | 실제 LLM/음성 어댑터, R14/R15 수신, R16 비교 / 통합·프런트 |
+| 프런트·QA | feature/streamlit-warnings | Streamlit 메인 UI·기본 경고, R17 UI, QA 기록 / 통합·팀장 |
 
 위 파일 경계는 실제 계약 후 확정. `backend/main.py` 등 공통 진입점/requirements·계약은 전담자 통제, `frontend/app.py`는 프런트 담당과 통합 협의. 타인의 기능 파일을 AI에 일괄 재작성하게 하지 말고 변경 파일을 검토한다.
 
 ```powershell
-# 1/4 전담자 공지와 팀 합의 이후에만
+# 1/4 전담자 공지와 팀 합의 이후에만; 아래 브랜치명은 예시
 git status
 git fetch origin
 git switch develop
 git pull --ff-only origin develop
-git switch -c feature/<승인된-이름>
+git switch -c feature/camera-detection
 # 담당 범위 변경 / 단위 검사
 git diff
 git status
 git add <검토한-파일>
 git diff --cached
 git commit -m "feat: Fxx/Rxx 작업 설명"
-git push -u origin feature/<승인된-이름>
+git push -u origin feature/camera-detection
 ```
 
 PR base develop, reviewer 작업자 외 1명 이상, F/R·테스트 실제/모의·오류/미해결·변경 파일·시연/실행 방법 포함. 초보는 작은 PR 실습을 화면공유로 수행, 실제 보호·브랜치-route 필수 검사 적용 여부 소유자와 확인. main/develop 직접 제품 개발·강제 push·다른 팀원 파일 덮어쓰기 금지. 최종 릴리스는 QA 이후 develop→main PR만. [Git 운영](git-workflow_Git협업안내.md).

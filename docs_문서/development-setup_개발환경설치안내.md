@@ -29,7 +29,7 @@ one-touch/
 
 ## 2. 최초 받기 (Windows PowerShell, 명령 예시)
 
-전담자가 공지한 브랜치/기준 커밋을 사용한다. 초기 PR 검토 중에는 전담자가 합의된 PR 브랜치를 임시 검증 대상으로 지정할 수 있다. [공동개발 착수 계획](development-kickoff_공동개발착수계획.md)의 G0~G4·인수표와 [공동개발 마스터프롬프트](development-master-prompt_공동개발마스터프롬프트.md)를 확인한다. **팀 기능 개발은 리뷰된 develop 기준선에서만 시작**한다. 기존 clone은 git status로 변경사항을 확인한 후 git fetch origin, git switch develop, git pull --ff-only origin develop 수행한다. 로컬에 develop이 없다면 git switch -c develop --track origin/develop 사용. 변경사항이 있다면 전담자와 확인 후 진행한다.
+전담자가 공지한 브랜치/기준 커밋을 사용한다. 초기 PR 검토 중에는 전담자가 합의된 PR 브랜치를 임시 검증 대상으로 지정할 수 있다. [공동개발 착수 계획](development-kickoff_공동개발착수계획.md)의 G0~G4·인수표와 [공동개발 마스터프롬프트](development-master-prompt_공동개발마스터프롬프트.md)를 확인한다. **팀 기능 개발은 리뷰된 develop 기준선에서만 시작**한다. 작업 브랜치명은 [Git 브랜치 운영 가이드](git-workflow_Git협업안내.md#브랜치-이름-규칙)의 `접두어/작업-내용` 형식 및 허용 5개 접두어를 따른다. 승인 전 임의 생성하지 않는다. 기존 clone은 git status로 변경사항을 확인한 후 git fetch origin, git switch develop, git pull --ff-only origin develop 수행한다. 로컬에 develop이 없다면 git switch -c develop --track origin/develop 사용. 변경사항이 있다면 전담자와 확인 후 진행한다.
 
 ```powershell
 git clone https://github.com/wallgot/one-touch.git

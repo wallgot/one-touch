@@ -1,8 +1,8 @@
 # Git 브랜치 운영 가이드
 
-> 12/30(수) 기획서 제출 후 확정 역할/전담자 업무 인계, 12/31 공통 개발환경 배포·4인 인수, 실제 기능별 작업은 합의된 범위에 한하여 1/4~5. 12/31에는 제품 기능 구현을 진행하지 않는다.
+> 12/31 최종 기획서 제출 목표·공통환경 검증 및 별도 승인 후 배포·인수. 실제 기능별 작업은 합의된 범위에 한하여 1/4~5, 1/6은 발표·시연 전용. 이 안내는 제품 개발·배포 승인이 아니다.
 
-2026-12-29 · 기능 선정 이후 개발·검증 단계의 운영 기준. 현재 MVP·담당 역할은 확정되었고 개별 기능 브랜치는 아직 생성하지 않았다. 아래 명칭은 예시다.
+2026-12-31 · v2.15 기준 공동개발 브랜치 운영 규칙. 현재 MVP·담당 역할은 확정되었고 개별 기능 브랜치는 아직 생성하지 않았다. 아래 명칭은 예시다.
 
 ## 브랜치 구조
 
@@ -10,9 +10,9 @@
 flowchart LR
   M[main: 제출·안정본]
   D[develop: 통합·QA]
-  F1["feature/Fxx-기능명"]
-  F2["feature/Rxx-요구사항명"]
-  FX["fix/수정명 · docs/문서명 · test/시험명"]
+  F1["feature/camera-detection"]
+  F2["feature/ai-voice"]
+  FX["fix/ · docs/ · test/ · refactor/"]
   F1 -->|PR·리뷰| D
   F2 -->|PR·리뷰| D
   FX -->|PR·리뷰| D
@@ -23,16 +23,28 @@ flowchart LR
 |---|---|---|
 | main | 최종 제출·시연용 안정본 | 개발·QA 완료된 develop에서 릴리스 PR만 |
 | develop | 개발 통합·통합시험·문서 확정 | 최신 main을 기준으로 생성; 기능별 PR 수신 |
-| feature/Fxx-short-name | 합의된 개별 기능 구현 | 최신 develop에서 분기 → develop |
-| feature/Rxx-short-name | 여러 Fxx가 묶인 요구사항 구현 | 최신 develop에서 분기 → develop |
-| fix/short-name, docs/short-name, test/short-name, chore/short-name | 결함수정, 문서, 시험 | develop에서 분기 → develop |
+| 작업 브랜치 | 아래 5개 접두어 중 하나 사용 | 최신 develop에서 분기 → develop |
+
+## 브랜치 이름 규칙
+
+브랜치 이름은 `접두어/작업-내용` 형식으로 작성한다. 작업명은 소문자 영문·숫자를 사용하고 단어는 하이픈(`-`)으로 연결한다. 이중 슬래시·공백·밑줄은 사용하지 않는다. `chore/`는 허용하지 않는다.
+
+| 접두어 | 용도 | 예 |
+|---|---|---|
+| `feature/` | 새 기능 | `feature/camera-detection` |
+| `fix/` | 오류 수정 | `fix/camera-reconnect` |
+| `docs/` | 문서 수정 | `docs/update-git-guide` |
+| `test/` | 테스트 코드 | `test/drowsiness-state` |
+| `refactor/` | 동작은 그대로 두고 코드 구조 개선 | `refactor/split-utils` |
+
+명명 규칙과 PR 병합 방향은 별개다. 모든 작업 브랜치는 팀 합의 후 개설하며, 관련 F/R/M/DEL 식별자는 PR 제목·설명과 작업 카드에 기재한다. `main`, `develop`은 기존 고정 브랜치로 예외이다. 환경·설정 오류는 성격에 맞게 `fix/` 등으로 분류하며, 분류가 애매하면 전담자와 협의한다.
 
 Git 브랜치는 폴더가 아닌 동일 저장소의 서로 다른 커밋 계보다. develop/foo는 develop과 이름이 충돌하므로 사용하지 않는다. main·develop에 직접 push하지 않고 PR을 사용한다. main으로 기능 PR을 열지 않는다.
 
 ## 저장소 및 공통환경 관리 책임
 
 - 저장소·통합 담당을 전담자 1인으로 지정. [전담자 운영 기준](repository-management_저장소전담자운영.md) 및 [공통 환경 배포·인수](development-setup_개발환경설치안내.md) 참조.
-- 기능 미확정 상태에서도 `chore/` 또는 `docs/` 브랜치로 공통 뼈대·환경 안내를 검토한다. 제품 기능 브랜치는 합의 후에만 생성한다.
+- 공통 뼈대·환경 안내의 문서 변경은 `docs/`, 오류 수정은 `fix/`로 구분한다. 제품 기능을 포함한 모든 작업 브랜치는 합의 후에만 생성한다.
 - 네 명이 각각 clone하고 같은 기준 커밋에서 두 서버를 설치·실행·연동한 증거를 제출한다. 환경 파일·실제 키·개인 장치 설정을 복사하거나 공유하지 않는다.
 - 전담자는 PR 검토 일정·통합·기준선 공지를 관리하며 타 팀원 리뷰를 대체하지 않는다.
 
@@ -44,10 +56,10 @@ Git 브랜치는 폴더가 아닌 동일 저장소의 서로 다른 커밋 계�
 
 | 기능/요구사항 ID | 작업·완료 기준 | 담당자 | 검토자 | 브랜치 | PR | 상태 |
 |---|---|---|---|---|---|---|
-| F01,F02,F06,F15 | 감지/재평가 | 감지 | 통합·프런트 | feature/F01-camera-detection (예시) | — | 미생성 |
-| F08,F13,F16 / R14,R15,R17 API | 개입·공통 API/저장·조회 | 저장소·통합 | 팀장·감지·프런트 | feature/R03-intervention-policy (예시) | — | 미생성 |
-| F17,F19,F20,F21 / R14,R15 수신·R16 | 실제 LLM·음성 | 팀장 | 통합·프런트 | feature/R04-ai-voice (예시) | — | 미생성 |
-| F09,F11 / R17 UI | Streamlit·경고·QA | 프런트·QA | 팀장·통합 | feature/F09-streamlit-warnings (예시) | — | 미생성 |
+| F01,F02,F06,F15 | 감지/재평가 | 감지 | 통합·프런트 | feature/camera-detection (예시) | — | 미생성 |
+| F08,F13,F16 / R14,R15,R17 API | 개입·공통 API/저장·조회 | 저장소·통합 | 팀장·감지·프런트 | feature/intervention-policy (예시) | — | 미생성 |
+| F17,F19,F20,F21 / R14,R15 수신·R16 | 실제 LLM·음성 | 팀장 | 통합·프런트 | feature/ai-voice (예시) | — | 미생성 |
+| F09,F11 / R17 UI | Streamlit·경고·QA | 프런트·QA | 팀장·통합 | feature/streamlit-warnings (예시) | — | 미생성 |
 
 ## 팀원 작업 절차
 
@@ -59,16 +71,16 @@ Git 브랜치는 폴더가 아닌 동일 저장소의 서로 다른 커밋 계�
 git fetch origin
 git switch develop
 git pull --ff-only origin develop
-# 아래 이름은 예시이며 실제 합의 ID와 작업명으로 바꾼다.
-git switch -c feature/Fxx-short-name
+# 아래 이름은 예시이며 실제 합의한 접두어·작업명으로 바꾼다.
+git switch -c feature/camera-detection
 # 파일 수정 및 실행·테스트
 git status
 git add <수정한-파일>
 git commit -m "feat: Fxx 기능명"
-git push -u origin feature/Fxx-short-name
+git push -u origin feature/camera-detection
 ```
 
-로컬 develop이 없는 경우 먼저 `git switch -c develop --track origin/develop`로 생성한다. 작업 중에는 최신 develop을 수시로 가져와 충돌을 해결한다. GitHub Pull Request에서 **base: develop**, compare: 본인 작업 브랜치를 선택한다. 리뷰어는 작업자가 아닌 팀원 1명 이상을 권장한다. PR에는 범위, F/R ID, 변경·실행 방법, 테스트 결과, 미해결 사항을 적는다. 검토자와 작성자가 결과를 확인한 후 develop에 병합하며, 병합 뒤 develop을 다시 받아 통합시험한다.
+로컬 develop이 없는 경우 먼저 `git switch -c develop --track origin/develop`로 생성한다. 작업 중에는 최신 develop을 수시로 가져와 충돌을 해결한다. GitHub Pull Request에서 **base: develop**, compare: 본인 작업 브랜치를 선택한다. 리뷰어는 작업자가 아닌 팀원 1명 이상으로 한다. PR에는 범위, F/R ID, 변경·실행 방법, 테스트 결과, 미해결 사항을 적는다. 검토자와 작성자가 결과를 확인한 후 develop에 병합하며, 병합 뒤 develop을 다시 받아 통합시험한다.
 
 ## 통합·제출 게이트
 
@@ -86,10 +98,10 @@ git push -u origin feature/Fxx-short-name
 
 - Settings → Rules → Rulesets → New branch ruleset: main 정확히 선택, Active, Require a pull request before merging, 승인 1명 이상 권장, Block force pushes, Restrict deletions.
 - develop에도 동일한 PR·리뷰·강제 push/삭제 차단 규칙을 권장한다.
-- main은 develop에서 오는 PR만 허용하도록 [branch-route 검사](../.github/workflows/branch-policy.yml)를 준비한다. PR 요구만으로는 feature → main PR을 막지 못한다. 관리자가 검사 성공을 확인한 후 main 및 develop 보호 규칙에서 `branch-route`를 필수 상태 검사로 등록해야 자동 차단된다. 이 검사는 브랜치 경로만 확인하며 기능 QA와 코드 리뷰를 대신하지 않는다.
+- main은 develop에서 오는 PR만 허용하도록 [branch-route 검사](../.github/workflows/branch-policy.yml)를 준비한다. PR 요구만으로는 feature → main PR을 막지 못한다. 관리자가 검사 성공을 확인한 후 main 및 develop 보호 규칙에서 `branch-route`를 필수 상태 검사로 등록해야 자동 차단된다. 이 검사는 브랜치 경로 및 develop 대상 PR의 접두어·작업명 형식을 확인하며 기능 QA와 코드 리뷰를 대신하지 않는다.
 - 보호 적용 후 실제 허용 경로와 금지 경로를 확인한다. 검사와 보호가 실제 활성화됐는지는 저장소 설정에서 확인한다.
 
-두 필수 스택과 기본 구조, MVP 및 개인별 역할은 확정되었고 나머지 기술은 미확정이다. 저장소 보호 활성화·전담자 권한 및 기능 브랜치 생성 여부와 운영 규칙 존재를 구분한다.
+MVP 17건과 역할분담 1안, 기술스택 선정안은 유지한다. 설치·실연동 검증과 공동환경 배포는 별도이다. 저장소 보호 활성화·전담자 권한 및 기능 브랜치 생성 여부와 운영 규칙 존재를 구분한다.
 
 
 ## 강사 프로젝트 협업 규칙 (COURSE-01)

@@ -24,9 +24,9 @@ jobs:
               exit 1
             fi
           elif [[ "$BASE_REF" == "develop" ]]; then
-            case "$HEAD_REF" in
-              feature/*|fix/*|docs/*|test/*|chore/*) ;;
-              *) echo "::error::Use a feature, fix, docs, test or chore branch for develop."; exit 1 ;;
-            esac
+            if [[ ! "$HEAD_REF" =~ ^(feature|fix|docs|test|refactor)/[a-z0-9]+(-[a-z0-9]+)*$ ]]; then
+              echo "::error::Use feature/, fix/, docs/, test/ or refactor/ followed by a lowercase kebab-case task name."
+              exit 1
+            fi
           fi
-          echo "Pull request route is allowed. Functional QA and review are separate requirements."
+          echo "Pull request route and branch name are allowed. Functional QA and review are separate requirements."

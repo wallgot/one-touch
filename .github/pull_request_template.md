@@ -4,6 +4,7 @@
 - 변경 파일·실행 방법:
 
 ## 검증
+- [ ] 작업 브랜치명: `접두어/작업-내용` (feature/fix/docs/test/refactor 중 하나, 소문자 영문·숫자·하이픈); 릴리스 PR의 compare는 develop
 - [ ] base가 develop임을 확인 (최종 릴리스 PR만 base main / compare develop)
 - [ ] 개별 동작 및 예외 시험 결과 기록
 - [ ] 기존 기능 회귀·통합 영향 확인
